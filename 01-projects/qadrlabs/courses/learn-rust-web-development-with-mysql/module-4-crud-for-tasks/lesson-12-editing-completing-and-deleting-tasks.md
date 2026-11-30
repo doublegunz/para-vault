@@ -118,24 +118,26 @@ Create `templates/tasks/edit.html`:
 {% block title %}Edit {{ task.title }} - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Edit Task</h1>
-<form method="post" action="/tasks/{{ task.id }}/edit">
-  <p>
-    <label for="title">Title</label><br>
-    <input id="title" name="title" value="{{ task.title }}" required>
-  </p>
-  <p>
-    <label for="due_date">Due date (optional)</label><br>
-    <input id="due_date" name="due_date" type="date"
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Edit Task</h1>
+<form method="post" action="/tasks/{{ task.id }}/edit" class="space-y-6">
+  <div>
+    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+    <input id="title" name="title" value="{{ task.title }}" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  </div>
+  <div>
+    <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Due date (optional)</label>
+    <input id="due_date" name="due_date" type="date" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none"
            value="{% if let Some(date) = task.due_date %}{{ date }}{% endif %}">
-  </p>
-  <button type="submit">Save changes</button>
-  <a href="/tasks/{{ task.id }}">Cancel</a>
+  </div>
+  <div class="flex justify-end items-center gap-4">
+    <a href="/tasks/{{ task.id }}" class="text-sm text-gray-600 hover:text-gray-900 underline">Cancel</a>
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Save changes</button>
+  </div>
 </form>
 {% endblock %}
 ```
 
-The form looks like the new task form with two differences. The `action` contains the task's ID, so the browser posts to the right URL. The inputs have `value` attributes holding the current data: the title, and the due date in `YYYY-MM-DD` format, which is exactly what a `NaiveDate` displays as and what a date input expects. When there is no due date, the `if let` prints nothing and the date field starts empty. Askama escapes the title, so a title containing `"` cannot break out of the attribute.
+The form looks like the new task form with two differences in behavior (the indigo "Save changes" button and the "Cancel" link are only visual changes). The `action` contains the task's ID, so the browser posts to the right URL. The inputs have `value` attributes holding the current data: the title, and the due date in `YYYY-MM-DD` format, which is exactly what a `NaiveDate` displays as and what a date input expects. When there is no due date, the `if let` prints nothing and the date field starts empty. Askama escapes the title, so a title containing `"` cannot break out of the attribute.
 
 ### Step 2: Add the Template Struct
 
@@ -266,40 +268,46 @@ Replace `templates/tasks/show.html` with:
 {% block title %}{{ task.title }} - Todo Web{% endblock %}
 
 {% block content %}
-<h1>{{ task.title }}</h1>
-<p>Status: {% if task.done %}done{% else %}not done{% endif %}</p>
-<p>Due date: {% if let Some(date) = task.due_date %}{{ date.format("%d %B %Y") }}{% else %}none{% endif %}</p>
-<p>Created: {{ task.created_at.format("%Y-%m-%d %H:%M") }}</p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">{{ task.title }}</h1>
+<div class="space-y-1 text-sm text-gray-600 mb-6">
+  <p>Status: {% if task.done %}done{% else %}not done{% endif %}</p>
+  <p>Due date: {% if let Some(date) = task.due_date %}{{ date.format("%d %B %Y") }}{% else %}none{% endif %}</p>
+  <p>Created: {{ task.created_at.format("%Y-%m-%d %H:%M") }}</p>
+</div>
 
-<p><a href="/tasks/{{ task.id }}/edit">Edit</a></p>
+<div class="flex flex-wrap items-center gap-2 mb-6">
+  <a href="/tasks/{{ task.id }}/edit" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Edit</a>
 
-<form method="post" action="/tasks/{{ task.id }}/toggle">
-  <button type="submit">{% if task.done %}Mark as not done{% else %}Mark as done{% endif %}</button>
-</form>
+  <form method="post" action="/tasks/{{ task.id }}/toggle">
+    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">{% if task.done %}Mark as not done{% else %}Mark as done{% endif %}</button>
+  </form>
 
-<form method="post" action="/tasks/{{ task.id }}/delete">
-  <button type="submit">Delete task</button>
-</form>
+  <form method="post" action="/tasks/{{ task.id }}/delete">
+    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Delete task</button>
+  </form>
+</div>
 
-<p><a href="/tasks">Back to all tasks</a></p>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 {% endblock %}
 ```
 
-The edit page is a link, because opening a form changes nothing. The toggle and delete actions are small forms with a single button each, and the toggle button's label depends on the current state.
+The edit page is a link, because opening a form changes nothing. The toggle and delete actions are small forms with a single button each, and the toggle button's label depends on the current state. All three sit in one row: `flex flex-wrap items-center gap-2` places them side by side with a small gap, and the colors follow the qadrlabs blog tutorials (amber for edit, green for the status change, red for delete). The link is styled like a button, but it is still a plain link.
 
-In `templates/tasks/list.html`, replace the `<li>` inside the `for` loop so the checkbox marker becomes a toggle button:
+In `templates/tasks/list.html`, replace the status cell (the last `<td>` inside the `for` loop) so the badge becomes a toggle button:
 
 ```html
-      <li>
-        <form method="post" action="/tasks/{{ task.id }}/toggle" style="display: inline">
-          <button type="submit">{% if task.done %}[x]{% else %}[ ]{% endif %}</button>
-        </form>
-        <a href="/tasks/{{ task.id }}">{{ task.title }}</a>
-        {% if let Some(date) = task.due_date %}(due {{ date }}){% endif %}
-      </li>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/{{ task.id }}/toggle">
+              {% if task.done %}
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 hover:bg-green-200">Done</button>
+              {% else %}
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200">Not done</button>
+              {% endif %}
+            </form>
+          </td>
 ```
 
-`style="display: inline"` keeps the form on the same line as the title; a form is a block element by default. Lesson 19 moves styling into a CSS file.
+The badge is now a `<button>` inside a small form, so clicking "Not done" marks the task as done and clicking "Done" marks it as not done. The `hover:` classes darken the badge slightly when the mouse is over it, a hint that it can be clicked.
 
 ---
 
@@ -316,24 +324,26 @@ curl -s http://127.0.0.1:3000/tasks/7/edit | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>Edit Task</h1>
-<form method="post" action="/tasks/7/edit">
-  <p>
-    <label for="title">Title</label><br>
-    <input id="title" name="title" value="Plan the demo" required>
-  </p>
-  <p>
-    <label for="due_date">Due date (optional)</label><br>
-    <input id="due_date" name="due_date" type="date"
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Edit Task</h1>
+<form method="post" action="/tasks/7/edit" class="space-y-6">
+  <div>
+    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+    <input id="title" name="title" value="Plan the demo" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  </div>
+  <div>
+    <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Due date (optional)</label>
+    <input id="due_date" name="due_date" type="date" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none"
            value="2026-11-12">
-  </p>
-  <button type="submit">Save changes</button>
-  <a href="/tasks/7">Cancel</a>
+  </div>
+  <div class="flex justify-end items-center gap-4">
+    <a href="/tasks/7" class="text-sm text-gray-600 hover:text-gray-900 underline">Cancel</a>
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Save changes</button>
+  </div>
 </form>
 
-  </main>
+      </main>
 ```
 
 Both fields are filled with the stored values.
@@ -362,26 +372,30 @@ curl -s http://127.0.0.1:3000/tasks/7 | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>Plan the team demo</h1>
-<p>Status: not done</p>
-<p>Due date: 20 November 2026</p>
-<p>Created: 2026-11-01 17:04</p>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Plan the team demo</h1>
+<div class="space-y-1 text-sm text-gray-600 mb-6">
+  <p>Status: not done</p>
+  <p>Due date: 20 November 2026</p>
+  <p>Created: 2026-11-30 16:49</p>
+</div>
 
-<p><a href="/tasks/7/edit">Edit</a></p>
+<div class="flex flex-wrap items-center gap-2 mb-6">
+  <a href="/tasks/7/edit" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Edit</a>
 
-<form method="post" action="/tasks/7/toggle">
-  <button type="submit">Mark as done</button>
-</form>
+  <form method="post" action="/tasks/7/toggle">
+    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Mark as done</button>
+  </form>
 
-<form method="post" action="/tasks/7/delete">
-  <button type="submit">Delete task</button>
-</form>
+  <form method="post" action="/tasks/7/delete">
+    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Delete task</button>
+  </form>
+</div>
 
-<p><a href="/tasks">Back to all tasks</a></p>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 
-  </main>
+      </main>
 ```
 
 The title and due date changed; the creation time did not.
@@ -453,7 +467,7 @@ Every action on the missing task returns `404`, thanks to the `rows_affected()` 
 
 ### Step 5: Click Through in the Browser
 
-Open `http://127.0.0.1:3000/tasks`. Click a `[ ]` button: the page reloads with the task marked `[x]`, and the finished task moves down the list because of `ORDER BY done, id`. Open a task, click **Edit**, change the title, and save. Clear the date field and save again to remove a due date. Finally, delete a task from its detail page. Stop the server with `Ctrl+C` and commit:
+Open `http://127.0.0.1:3000/tasks`. Click a gray "Not done" badge: the page reloads with the task marked with a green "Done" badge, and the finished task moves down the list because of `ORDER BY done, id`. Open a task, click **Edit**, change the title, and save. Clear the date field and save again to remove a due date. Finally, delete a task from its detail page. Stop the server with `Ctrl+C` and commit:
 
 ```bash
 git add -A
@@ -515,13 +529,13 @@ The message is confusing because MySQL tried to make sense of values that ended 
 
 ```html
 <!-- Wrong -->
-<a href="/tasks/{{ task.id }}/delete">Delete task</a>
+<a href="/tasks/{{ task.id }}/delete" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Delete task</a>
 ```
 
 ```html
 <!-- Correct -->
 <form method="post" action="/tasks/{{ task.id }}/delete">
-  <button type="submit">Delete task</button>
+  <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Delete task</button>
 </form>
 ```
 
@@ -546,12 +560,12 @@ The `405` protects the data: even a mistaken link cannot delete anything. The fi
 
 ```html
 <!-- Wrong: the date input has no value -->
-    <input id="due_date" name="due_date" type="date">
+    <input id="due_date" name="due_date" type="date" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
 ```
 
 ```html
 <!-- Correct -->
-    <input id="due_date" name="due_date" type="date"
+    <input id="due_date" name="due_date" type="date" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none"
            value="{% if let Some(date) = task.due_date %}{{ date }}{% endif %}">
 ```
 
@@ -600,11 +614,11 @@ Register the route in `main`:
         .route("/tasks/clear-done", post(clear_done))
 ```
 
-And add the form to `templates/tasks/list.html`, right after `</ul>` and before `{% endif %}`:
+And add the form to `templates/tasks/list.html`, right after `</table>` and before `{% endif %}`:
 
 ```html
-  <form method="post" action="/tasks/clear-done">
-    <button type="submit">Delete all completed tasks</button>
+  <form method="post" action="/tasks/clear-done" class="mt-4">
+    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Delete all completed tasks</button>
   </form>
 ```
 
@@ -648,10 +662,10 @@ async fn toggle_done(
 And add the hidden input to the toggle form in `templates/tasks/show.html`:
 
 ```html
-<form method="post" action="/tasks/{{ task.id }}/toggle">
-  <input type="hidden" name="return_to" value="/tasks/{{ task.id }}">
-  <button type="submit">{% if task.done %}Mark as not done{% else %}Mark as done{% endif %}</button>
-</form>
+  <form method="post" action="/tasks/{{ task.id }}/toggle">
+    <input type="hidden" name="return_to" value="/tasks/{{ task.id }}">
+    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">{% if task.done %}Mark as not done{% else %}Mark as done{% endif %}</button>
+  </form>
 ```
 
 A hidden input is sent with the form but not shown to the user. The toggle buttons on the list page do not include it, so `return_to` is `None` there and the list remains the target. The `match` with a guard (`if path.starts_with("/tasks")`) is important: without it, anyone could craft a form that sends `return_to=https://evil.example`, and your site would redirect visitors to another site, a weakness called an open redirect. Test both cases:
@@ -680,11 +694,11 @@ Create `templates/tasks/delete.html`:
 {% block title %}Delete {{ task.title }} - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Delete Task</h1>
-<p>Are you sure you want to delete "{{ task.title }}"? This cannot be undone.</p>
-<form method="post" action="/tasks/{{ task.id }}/delete">
-  <button type="submit">Yes, delete it</button>
-  <a href="/tasks/{{ task.id }}">Cancel</a>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Delete Task</h1>
+<p class="text-gray-600 mb-6">Are you sure you want to delete "{{ task.title }}"? This cannot be undone.</p>
+<form method="post" action="/tasks/{{ task.id }}/delete" class="flex items-center gap-4">
+  <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Yes, delete it</button>
+  <a href="/tasks/{{ task.id }}" class="text-sm text-gray-600 hover:text-gray-900 underline">Cancel</a>
 </form>
 {% endblock %}
 ```
@@ -721,7 +735,7 @@ Attach it to the `GET` method of the delete route:
 And replace the delete form in `templates/tasks/show.html` with a link:
 
 ```html
-<p><a href="/tasks/{{ task.id }}/delete">Delete task</a></p>
+  <a href="/tasks/{{ task.id }}/delete" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm">Delete task</a>
 ```
 
 This keeps the rule from Section 6: the `GET` request only shows a page and changes nothing; the actual deletion still requires a `POST`. It works without any JavaScript.
@@ -733,16 +747,16 @@ curl -s http://127.0.0.1:3000/tasks/8/delete | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>Delete Task</h1>
-<p>Are you sure you want to delete "Read the Axum docs"? This cannot be undone.</p>
-<form method="post" action="/tasks/8/delete">
-  <button type="submit">Yes, delete it</button>
-  <a href="/tasks/8">Cancel</a>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Delete Task</h1>
+<p class="text-gray-600 mb-6">Are you sure you want to delete "Read the Axum docs"? This cannot be undone.</p>
+<form method="post" action="/tasks/8/delete" class="flex items-center gap-4">
+  <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Yes, delete it</button>
+  <a href="/tasks/8" class="text-sm text-gray-600 hover:text-gray-900 underline">Cancel</a>
 </form>
 
-  </main>
+      </main>
 ```
 
 ---

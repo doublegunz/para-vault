@@ -287,59 +287,79 @@ The template needs the filter form, the category names, the counter, and the pag
 {% block title %}Tasks - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Tasks</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="{{ filter.search }}" placeholder="Search tasks">
-  <select name="status">
+<form method="get" action="/tasks" class="flex flex-wrap gap-2 mb-6">
+  <input name="search" value="{{ filter.search }}" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <select name="status" class="px-4 py-2 border border-gray-300 rounded-md bg-white focus:ring-blue-500 focus:border-blue-500 outline-none">
     <option value="all" {% if filter.status == "all" %}selected{% endif %}>All tasks</option>
     <option value="pending" {% if filter.status == "pending" %}selected{% endif %}>Not done</option>
     <option value="done" {% if filter.status == "done" %}selected{% endif %}>Done</option>
   </select>
-  <select name="category">
+  <select name="category" class="px-4 py-2 border border-gray-300 rounded-md bg-white focus:ring-blue-500 focus:border-blue-500 outline-none">
     <option value="">All categories</option>
     {% for category in categories %}
       <option value="{{ category.id }}" {% if filter.category == category.id.to_string() %}selected{% endif %}>{{ category.name }}</option>
     {% endfor %}
   </select>
-  <button type="submit">Filter</button>
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Filter</button>
 </form>
 
-<p>{{ total }} tasks found.</p>
+<p class="mb-4 text-sm text-gray-600">{{ total }} tasks found.</p>
 
 {% if tasks.is_empty() %}
-  <p>No tasks match these filters.</p>
+  <p class="py-6 text-center text-sm text-gray-500">No tasks match these filters.</p>
 {% else %}
-  <ul>
-    {% for task in tasks %}
-      <li>
-        <form method="post" action="/tasks/{{ task.id }}/toggle" style="display: inline">
-          <button type="submit">{% if task.done %}[x]{% else %}[ ]{% endif %}</button>
-        </form>
-        <a href="/tasks/{{ task.id }}">{{ task.title }}</a>
-        {% if let Some(name) = task.category_name %}[{{ name }}]{% endif %}
-        {% if let Some(date) = task.due_date %}(due {{ date }}){% endif %}
-      </li>
-    {% endfor %}
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due date</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      {% for task in tasks %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/{{ task.id }}" class="text-blue-600 hover:underline">{{ task.title }}</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">{% if let Some(name) = task.category_name %}{{ name }}{% endif %}</td>
+          <td class="px-6 py-4 text-sm text-gray-500">{% if let Some(date) = task.due_date %}{{ date }}{% endif %}</td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/{{ task.id }}/toggle">
+              {% if task.done %}
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 hover:bg-green-200">Done</button>
+              {% else %}
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200">Not done</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 {% endif %}
 
-<p>
-  {% if filter.page > 1 %}
-    <a href="/tasks?search={{ filter.search|urlencode }}&status={{ filter.status }}&category={{ filter.category|urlencode }}&page={{ filter.page - 1 }}">Previous</a>
-  {% endif %}
-  Page {{ filter.page }} of {{ pages }}
-  {% if filter.page < pages %}
-    <a href="/tasks?search={{ filter.search|urlencode }}&status={{ filter.status }}&category={{ filter.category|urlencode }}&page={{ filter.page + 1 }}">Next</a>
-  {% endif %}
-</p>
+<div class="mt-6 flex justify-between items-center text-sm text-gray-600">
+  <span>Page {{ filter.page }} of {{ pages }}</span>
+  <div class="space-x-2">
+    {% if filter.page > 1 %}
+      <a href="/tasks?search={{ filter.search|urlencode }}&status={{ filter.status }}&category={{ filter.category|urlencode }}&page={{ filter.page - 1 }}" class="px-3 py-1.5 border border-gray-300 rounded-md hover:bg-gray-50">Previous</a>
+    {% endif %}
+    {% if filter.page < pages %}
+      <a href="/tasks?search={{ filter.search|urlencode }}&status={{ filter.status }}&category={{ filter.category|urlencode }}&page={{ filter.page + 1 }}" class="px-3 py-1.5 border border-gray-300 rounded-md hover:bg-gray-50">Next</a>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}
 ```
 
 Here is what is new:
 
 - The filter form uses `method="get"`, so the filters end up in the URL. Filtered views can be bookmarked, shared, and reloaded, and the browser's back button works as expected. Each drop-down marks the current choice with `selected`, so the form always reflects the filters in use.
-- `{% if let Some(name) = task.category_name %}[{{ name }}]{% endif %}` prints the category in brackets, or nothing.
+- The filter form wraps its fields with `flex flex-wrap gap-2`, so the search box, the two drop-downs, and the button sit on one line and wrap onto a second line on a narrow screen.
+- The table gets a "Category" column. `{% if let Some(name) = task.category_name %}{{ name }}{% endif %}` prints the category name, or leaves the cell empty.
+- The page number and the Previous and Next links sit in one row below the table. `justify-between` pushes the page number to the left and the links to the right.
 - The Previous and Next links rebuild the query string with the current filters and a different page number. Without the filters, clicking "Next" on a filtered view would jump to page 2 of all tasks.
 - `{{ filter.search|urlencode }}` applies Askama's `urlencode` filter, which percent-encodes the text for use in a URL: a space becomes `%20` and `&` becomes `%26`. Without it, a search for `salt & pepper` would cut the query string in two at the `&`. `status` needs no encoding, because it can only be one of three fixed words.
 
@@ -361,77 +381,109 @@ The tests still pass. In the examples below, the Work category has ID 6; use the
 ### Step 1: Look at the First Page
 
 ```bash
-curl -s http://127.0.0.1:3000/tasks | sed -n '/<p>/,/<\/main>/p'
+curl -s http://127.0.0.1:3000/tasks | sed -n '/tasks found/,/<\/main>/p'
 ```
 
 The part of the output from the counter down:
 
 ```text
-<p>12 tasks found.</p>
+<p class="mb-4 text-sm text-gray-600">12 tasks found.</p>
 
 
-  <ul>
-    
-      <li>
-        <form method="post" action="/tasks/2/toggle" style="display: inline">
-          <button type="submit">[ ]</button>
-        </form>
-        <a href="/tasks/2">Build a web app</a>
-        [Work]
-        (due 2026-11-30)
-      </li>
-    
-      <li>
-        <form method="post" action="/tasks/4/toggle" style="display: inline">
-          <button type="submit">[ ]</button>
-        </form>
-        <a href="/tasks/4">Write the first handler test</a>
-        
-        
-      </li>
-    
-      <li>
-        <form method="post" action="/tasks/8/toggle" style="display: inline">
-          <button type="submit">[ ]</button>
-        </form>
-        <a href="/tasks/8">Read the Axum docs</a>
-        
-        
-      </li>
-    
-      <li>
-        <form method="post" action="/tasks/16/toggle" style="display: inline">
-          <button type="submit">[ ]</button>
-        </form>
-        <a href="/tasks/16">Prepare slides</a>
-        [Work]
-        (due 2026-11-25)
-      </li>
-    
-      <li>
-        <form method="post" action="/tasks/18/toggle" style="display: inline">
-          <button type="submit">[ ]</button>
-        </form>
-        <a href="/tasks/18">Reply to client emails</a>
-        [Work]
-        (due 2026-11-10)
-      </li>
-    
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due date</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/2" class="text-blue-600 hover:underline">Build a web app</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">Work</td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-30</td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/2/toggle">
+              
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200">Not done</button>
+              
+            </form>
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/4" class="text-blue-600 hover:underline">Write the first handler test</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/4/toggle">
+              
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200">Not done</button>
+              
+            </form>
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/8" class="text-blue-600 hover:underline">Read the Axum docs</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/8/toggle">
+              
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200">Not done</button>
+              
+            </form>
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/16" class="text-blue-600 hover:underline">Prepare slides</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">Work</td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-25</td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/16/toggle">
+              
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200">Not done</button>
+              
+            </form>
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/18" class="text-blue-600 hover:underline">Reply to client emails</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">Work</td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-10</td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/18/toggle">
+              
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200">Not done</button>
+              
+            </form>
+          </td>
+        </tr>
+      
+    </tbody>
+  </table>
 
 
-<p>
-  
-  Page 1 of 3
-  
-    <a href="/tasks?search=&status=all&category=&page=2">Next</a>
-  
-</p>
+<div class="mt-6 flex justify-between items-center text-sm text-gray-600">
+  <span>Page 1 of 3</span>
+  <div class="space-x-2">
+    
+    
+      <a href="/tasks?search=&status=all&category=&page=2" class="px-3 py-1.5 border border-gray-300 rounded-md hover:bg-gray-50">Next</a>
+    
+  </div>
+</div>
 
-  </main>
+      </main>
 ```
 
-The counter says 12, but only five tasks are shown. Category names appear next to the tasks that have one, and the uncategorized tasks are still listed, thanks to the `LEFT JOIN`.
+The counter says 12, but only five tasks are shown. Category names appear in their own column for the tasks that have one, and the uncategorized tasks are still listed, thanks to the `LEFT JOIN`.
 
 ### Step 2: Jump to the Last Page
 
@@ -442,41 +494,61 @@ curl -s "http://127.0.0.1:3000/tasks?page=3" | sed -n '/tasks found/,/<\/main>/p
 Output:
 
 ```text
-<p>12 tasks found.</p>
+<p class="mb-4 text-sm text-gray-600">12 tasks found.</p>
 
 
-  <ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due date</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/20" class="text-blue-600 hover:underline">Pay the electricity bill</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">Home</td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-05</td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/20/toggle">
+              
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 hover:bg-green-200">Done</button>
+              
+            </form>
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/23" class="text-blue-600 hover:underline">Buy groceries</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">Home</td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/tasks/23/toggle">
+              
+                <button type="submit" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 hover:bg-green-200">Done</button>
+              
+            </form>
+          </td>
+        </tr>
+      
+    </tbody>
+  </table>
+
+
+<div class="mt-6 flex justify-between items-center text-sm text-gray-600">
+  <span>Page 3 of 3</span>
+  <div class="space-x-2">
     
-      <li>
-        <form method="post" action="/tasks/20/toggle" style="display: inline">
-          <button type="submit">[x]</button>
-        </form>
-        <a href="/tasks/20">Pay the electricity bill</a>
-        [Home]
-        (due 2026-11-05)
-      </li>
+      <a href="/tasks?search=&status=all&category=&page=2" class="px-3 py-1.5 border border-gray-300 rounded-md hover:bg-gray-50">Previous</a>
     
-      <li>
-        <form method="post" action="/tasks/23/toggle" style="display: inline">
-          <button type="submit">[x]</button>
-        </form>
-        <a href="/tasks/23">Buy groceries</a>
-        [Home]
-        
-      </li>
     
-  </ul>
+  </div>
+</div>
 
-
-<p>
-  
-    <a href="/tasks?search=&status=all&category=&page=2">Previous</a>
-  
-  Page 3 of 3
-  
-</p>
-
-  </main>
+      </main>
 ```
 
 Page 3 skips the first ten tasks and shows the last two, and there is only a Previous link.
@@ -492,13 +564,13 @@ curl -s "http://127.0.0.1:3000/tasks?search=&status=pending&category=6" | grep -
 Output:
 
 ```text
-<p>5 tasks found.</p>
-        <a href="/tasks/2">Build a web app</a>
-        <a href="/tasks/16">Prepare slides</a>
-        <a href="/tasks/18">Reply to client emails</a>
-        <a href="/tasks/22">Fix 100% CPU bug</a>
-        <a href="/tasks/24">Review pull request</a>
-  Page 1 of 1
+<p class="mb-4 text-sm text-gray-600">5 tasks found.</p>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/2" class="text-blue-600 hover:underline">Build a web app</a></td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/16" class="text-blue-600 hover:underline">Prepare slides</a></td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/18" class="text-blue-600 hover:underline">Reply to client emails</a></td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/22" class="text-blue-600 hover:underline">Fix 100% CPU bug</a></td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/24" class="text-blue-600 hover:underline">Review pull request</a></td>
+  <span>Page 1 of 1</span>
 ```
 
 Both conditions were applied, and the count agrees with the list.
@@ -514,8 +586,8 @@ curl -s "http://127.0.0.1:3000/tasks?search=100%25&status=all&category=" | grep 
 Output:
 
 ```text
-<p>1 tasks found.</p>
-        <a href="/tasks/22">Fix 100% CPU bug</a>
+<p class="mb-4 text-sm text-gray-600">1 tasks found.</p>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/22" class="text-blue-600 hover:underline">Fix 100% CPU bug</a></td>
 ```
 
 Now search for a single `%`:
@@ -527,7 +599,7 @@ curl -s "http://127.0.0.1:3000/tasks?search=%25&status=all&category=" | grep fou
 Output:
 
 ```text
-<p>1 tasks found.</p>
+<p class="mb-4 text-sm text-gray-600">1 tasks found.</p>
 ```
 
 Only the one title that really contains a percent sign matches. Without `escape_like`, the pattern would be `%%%`, which matches every title, and the page would claim 12 results.
@@ -543,9 +615,9 @@ curl -s "http://127.0.0.1:3000/tasks?search=e&status=pending&category=" | grep -
 Output:
 
 ```text
-<p>8 tasks found.</p>
-  Page 1 of 2
-    <a href="/tasks?search=e&status=pending&category=&page=2">Next</a>
+<p class="mb-4 text-sm text-gray-600">8 tasks found.</p>
+  <span>Page 1 of 2</span>
+      <a href="/tasks?search=e&status=pending&category=&page=2" class="px-3 py-1.5 border border-gray-300 rounded-md hover:bg-gray-50">Next</a>
 ```
 
 The Next link carries the search and the status, so page 2 continues the same filtered list.
@@ -560,8 +632,8 @@ Output:
 
 ```text
     <option value="all" selected>All tasks</option>
-<p>12 tasks found.</p>
-  Page 1 of 3
+<p class="mb-4 text-sm text-gray-600">12 tasks found.</p>
+  <span>Page 1 of 3</span>
 ```
 
 An unknown status became "all," an invalid category was ignored, and page 0 became page 1. Nothing crashed. Try the filters in the browser too, then stop the server with `Ctrl+C` and commit:
@@ -661,7 +733,7 @@ curl -s -G "http://127.0.0.1:3000/tasks" --data-urlencode "search=%' OR 1=1 OR t
 Output:
 
 ```text
-<p>12 tasks found.</p>
+<p class="mb-4 text-sm text-gray-600">12 tasks found.</p>
 ```
 
 The "search" rewrote the `WHERE` clause and returned every task. In a multi-user application, the same trick could reveal other people's data. With the correct version, both searches are harmless: `client's` returns a normal page, and the attack text is simply searched for as a title and finds `0 tasks`.
@@ -769,7 +841,7 @@ async fn show_task(
 And replace the category line in `templates/tasks/show.html`:
 
 ```html
-<p>Category: {% if let Some(name) = task.category_name %}{{ name }}{% else %}none{% endif %}</p>
+  <p>Category: {% if let Some(name) = task.category_name %}{{ name }}{% else %}none{% endif %}</p>
 ```
 
 One round trip to the database instead of two, and the handler is shorter. The `WHERE t.id = ?` needs the alias, because both tables have an `id` column. After this change, the compiler warns that some fields of `Task` (`id`, `done`, and `created_at`) are never read: `Task` is now only used by the edit form. You can remove those fields from `Task` and from the `SELECT` in `find_task`, or leave the warning until Lesson 17 reorganizes the code.
@@ -781,7 +853,7 @@ curl -s http://127.0.0.1:3000/tasks/2 | grep Category
 Output:
 
 ```text
-<p>Category: Work</p>
+  <p>Category: Work</p>
 ```
 
 **Solution for Exercise 2:**
@@ -849,7 +921,7 @@ In `filtered_tasks`, replace the line that pushes `ORDER BY ... LIMIT` with:
 Then add a drop-down to the filter form, before the button:
 
 ```html
-  <select name="sort">
+  <select name="sort" class="px-4 py-2 border border-gray-300 rounded-md bg-white focus:ring-blue-500 focus:border-blue-500 outline-none">
     <option value="default" {% if filter.sort == "default" %}selected{% endif %}>Unfinished first</option>
     <option value="due" {% if filter.sort == "due" %}selected{% endif %}>By due date</option>
   </select>
@@ -860,24 +932,24 @@ And add `&sort={{ filter.sort }}` to both pagination links, before `&page=`.
 `ORDER BY` cannot use placeholders (a column name is SQL, not a value), so the sort must be chosen from fixed strings. `t.due_date IS NULL` is `0` for tasks with a date and `1` for tasks without, so sorting by it first moves undated tasks to the end; MySQL would otherwise put `NULL` first. The `match` produces `&mut QueryBuilder` in both arms, and the semicolon after it discards that value.
 
 ```bash
-curl -s "http://127.0.0.1:3000/tasks?sort=due&page=1" | grep -E "Showing|<a href=\"/tasks/[0-9]|due 20|Next"
+curl -s "http://127.0.0.1:3000/tasks?sort=due&page=1" | grep -E "Showing|<a href=\"/tasks/[0-9]|2026-|Next"
 ```
 
 Output (with Exercise 3 solved as well):
 
 ```text
-<p>Showing 1-5 of 12 tasks.</p>
-        <a href="/tasks/20">Pay the electricity bill</a>
-        (due 2026-11-05)
-        <a href="/tasks/24">Review pull request</a>
-        (due 2026-11-08)
-        <a href="/tasks/18">Reply to client emails</a>
-        (due 2026-11-10)
-        <a href="/tasks/21">Finish chapter 3</a>
-        (due 2026-11-18)
-        <a href="/tasks/16">Prepare slides</a>
-        (due 2026-11-25)
-    <a href="/tasks?search=&status=all&category=&sort=due&page=2">Next</a>
+<p class="mb-4 text-sm text-gray-600">Showing 1-5 of 12 tasks.</p>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/20" class="text-blue-600 hover:underline">Pay the electricity bill</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-05</td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/24" class="text-blue-600 hover:underline">Review pull request</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-08</td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/18" class="text-blue-600 hover:underline">Reply to client emails</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-10</td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/21" class="text-blue-600 hover:underline">Finish chapter 3</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-18</td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/16" class="text-blue-600 hover:underline">Prepare slides</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-25</td>
+      <a href="/tasks?search=&status=all&category=&sort=due&page=2" class="px-3 py-1.5 border border-gray-300 rounded-md hover:bg-gray-50">Next</a>
 ```
 
 **Solution for Exercise 3:**
@@ -899,7 +971,7 @@ impl TaskListTemplate {
 And replace the counter line in the template:
 
 ```html
-<p>Showing {{ first_shown() }}-{{ last_shown() }} of {{ total }} tasks.</p>
+<p class="mb-4 text-sm text-gray-600">Showing {{ first_shown() }}-{{ last_shown() }} of {{ total }} tasks.</p>
 ```
 
 Askama templates can call methods of their own struct directly by name. `first_shown` is the position of the first task on the page, counting from 1, and `last_shown` adds the number of tasks actually shown, so a short last page reports the right range. On page 3:
@@ -911,7 +983,7 @@ curl -s "http://127.0.0.1:3000/tasks?page=3" | grep Showing
 Output:
 
 ```text
-<p>Showing 11-12 of 12 tasks.</p>
+<p class="mb-4 text-sm text-gray-600">Showing 11-12 of 12 tasks.</p>
 ```
 
 ---

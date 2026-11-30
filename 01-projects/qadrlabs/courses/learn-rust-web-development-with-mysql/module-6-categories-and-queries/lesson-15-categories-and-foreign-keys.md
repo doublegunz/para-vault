@@ -469,22 +469,22 @@ Each handler now validates in two stages: `validate_task` checks the shape of th
 
 ### Step 6: Add the Drop-Down to the Forms
 
-In both `templates/tasks/new.html` and `templates/tasks/edit.html`, add this paragraph right before the submit button:
+In both `templates/tasks/new.html` and `templates/tasks/edit.html`, add this block right before the `<div>` that holds the submit button:
 
 ```html
-  <p>
-    <label for="category_id">Category (optional)</label><br>
-    <select id="category_id" name="category_id">
+  <div>
+    <label for="category_id" class="block text-sm font-medium text-gray-700 mb-1">Category (optional)</label>
+    <select id="category_id" name="category_id" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
       <option value="">No category</option>
       {% for category in categories %}
         <option value="{{ category.id }}" {% if form.category_id == category.id.to_string() %}selected{% endif %}>{{ category.name }}</option>
       {% endfor %}
     </select>
-    {% if let Some(error) = errors.category_id %}<br><strong>{{ error }}</strong>{% endif %}
-  </p>
+    {% if let Some(error) = errors.category_id %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endif %}
+  </div>
 ```
 
-The first option, with an empty value, means "no category." The loop adds one option per category: the browser shows the name and sends the ID. The `selected` attribute marks the option that matches `form.category_id`, so the edit form shows the current category and a form with errors keeps the user's choice. `form.category_id` is a `String` and `category.id` is a `u64`, so the ID is converted with `to_string()` before comparing.
+The `<select>` gets the same classes as the inputs, plus `bg-white`, so the drop-down looks like the other fields. The first option, with an empty value, means "no category." The loop adds one option per category: the browser shows the name and sends the ID. The `selected` attribute marks the option that matches `form.category_id`, so the edit form shows the current category and a form with errors keeps the user's choice. `form.category_id` is a `String` and `category.id` is a `u64`, so the ID is converted with `to_string()` before comparing.
 
 ### Step 7: Show the Category on the Detail Page
 
@@ -518,7 +518,7 @@ async fn show_task(
 And print it in `templates/tasks/show.html`, above the `Created:` line:
 
 ```html
-<p>Category: {% if let Some(category) = category %}{{ category.name }}{% else %}none{% endif %}</p>
+  <p>Category: {% if let Some(category) = category %}{{ category.name }}{% else %}none{% endif %}</p>
 ```
 
 This uses a second query to fetch the category name. In Lesson 16, you will learn to get the task and its category name in a single query with a `JOIN`.
@@ -539,41 +539,53 @@ Create the folder `templates/categories` and in it `list.html`:
 {% block title %}Categories - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Categories</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Categories</h1>
 
-<form method="post" action="/categories">
-  <label for="name">New category</label>
-  <input id="name" name="name" value="{{ name }}" placeholder="Work, Home, Study...">
-  <button type="submit">Add</button>
-  {% if let Some(error) = error %}<br><strong>{{ error }}</strong>{% endif %}
+<form method="post" action="/categories" class="mb-6">
+  <label for="name" class="block text-sm font-medium text-gray-700 mb-1">New category</label>
+  <div class="flex gap-2">
+    <input id="name" name="name" value="{{ name }}" placeholder="Work, Home, Study..." class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Add</button>
+  </div>
+  {% if let Some(error) = error %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endif %}
 </form>
 
 {% if categories.is_empty() %}
-  <p>No categories yet.</p>
+  <p class="py-6 text-center text-sm text-gray-500">No categories yet.</p>
 {% else %}
-  <ul>
-    {% for category in categories %}
-      <li>
-        {{ category.name }}
-        <form method="post" action="/categories/{{ category.id }}/delete" style="display: inline">
-          <button type="submit">Delete</button>
-        </form>
-      </li>
-    {% endfor %}
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-32">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      {% for category in categories %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ category.name }}</td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/categories/{{ category.id }}/delete">
+              <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold py-1.5 px-3 rounded-md shadow-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 {% endif %}
 {% endblock %}
 ```
 
-The add form keeps the typed `name` and shows an `error` when there is one, using the same pattern as the task forms. Add a link to the page in the navigation of `templates/base.html`:
+The add form keeps the typed `name` and shows an `error` when there is one, using the same pattern as the task forms. The categories are shown in a table like the task list, with a small red "Delete" button in each row. Add a link to the page in the navigation of `templates/base.html`:
 
 ```html
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a> |
-    <a href="/categories">Categories</a>
-  </nav>
+    <nav class="flex gap-4 mb-6 text-sm font-medium">
+      <a href="/" class="text-gray-600 hover:text-blue-600">Home</a>
+      <a href="/tasks" class="text-gray-600 hover:text-blue-600">Tasks</a>
+      <a href="/tasks/new" class="text-gray-600 hover:text-blue-600">New task</a>
+      <a href="/categories" class="text-gray-600 hover:text-blue-600">Categories</a>
+    </nav>
 ```
 
 ### Step 2: Add the Structs and Handlers
@@ -698,14 +710,14 @@ Output:
 
 ```bash
 curl -s -i -d "name=work" http://127.0.0.1:3000/categories | head -1
-curl -s -d "name=work" http://127.0.0.1:3000/categories | grep strong
+curl -s -d "name=work" http://127.0.0.1:3000/categories | grep text-red-600
 ```
 
 Output:
 
 ```text
 HTTP/1.1 422 Unprocessable Entity
-  <br><strong>A category with this name already exists.</strong>
+  <p class="mt-1 text-sm text-red-600">A category with this name already exists.</p>
 ```
 
 `work` in lowercase was rejected too, because the database compares names case-insensitively. Check the table:
@@ -739,7 +751,7 @@ curl -s http://127.0.0.1:3000/tasks/new | sed -n '/<select/,/<\/select>/p'
 Output:
 
 ```text
-    <select id="category_id" name="category_id">
+    <select id="category_id" name="category_id" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
       <option value="">No category</option>
       
         <option value="2" >Home</option>
@@ -764,14 +776,14 @@ Output:
 ```
 
 ```bash
-curl -s -i -d "title=Prepare slides&due_date=&category_id=99" http://127.0.0.1:3000/tasks | grep -E "HTTP|strong"
+curl -s -i -d "title=Prepare slides&due_date=&category_id=99" http://127.0.0.1:3000/tasks | grep -E "HTTP|text-red-600"
 ```
 
 Output:
 
 ```text
 HTTP/1.1 422 Unprocessable Entity
-    <br><strong>Please choose a category from the list.</strong>
+    <p class="mt-1 text-sm text-red-600">Please choose a category from the list.</p>
 ```
 
 ### Step 3: Edit a Task's Category
@@ -789,7 +801,7 @@ Output:
 ```text
 303
         <option value="1" selected>Work</option>
-<p>Category: Work</p>
+  <p>Category: Work</p>
 ```
 
 The edit form pre-selects the stored category, and the detail page shows its name.
@@ -1107,34 +1119,50 @@ And replace `templates/categories/list.html`:
 {% block title %}Categories - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Categories</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Categories</h1>
 
-<form method="post" action="/categories">
-  <label for="name">New category</label>
-  <input id="name" name="name" value="{{ name }}" placeholder="Work, Home, Study...">
-  <button type="submit">Add</button>
-  {% if let Some(error) = error %}<br><strong>{{ error }}</strong>{% endif %}
+<form method="post" action="/categories" class="mb-6">
+  <label for="name" class="block text-sm font-medium text-gray-700 mb-1">New category</label>
+  <div class="flex gap-2">
+    <input id="name" name="name" value="{{ name }}" placeholder="Work, Home, Study..." class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Add</button>
+  </div>
+  {% if let Some(error) = error %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endif %}
 </form>
 
 {% if categories.is_empty() %}
-  <p>No categories yet.</p>
+  <p class="py-6 text-center text-sm text-gray-500">No categories yet.</p>
 {% else %}
-  <ul>
-    {% for category in categories %}
-      <li>
-        <form method="post" action="/categories/{{ category.id }}/rename" style="display: inline">
-          <input name="name" value="{{ category.name }}">
-          <button type="submit">Rename</button>
-        </form>
-        ({{ category.task_count }} tasks)
-        <form method="post" action="/categories/{{ category.id }}/delete" style="display: inline">
-          <button type="submit">Delete</button>
-        </form>
-      </li>
-    {% endfor %}
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tasks</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-32">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      {% for category in categories %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/categories/{{ category.id }}/rename" class="flex gap-2">
+              <input name="name" value="{{ category.name }}" class="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold py-1.5 px-3 rounded-md shadow-sm">Rename</button>
+            </form>
+          </td>
+          <td class="px-6 py-4 text-sm text-gray-500">{{ category.task_count }} tasks</td>
+          <td class="px-6 py-4 text-sm">
+            <form method="post" action="/categories/{{ category.id }}/delete">
+              <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold py-1.5 px-3 rounded-md shadow-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 {% endif %}
-<p>Tasks without a category: {{ uncategorized }}</p>
+
+<p class="mt-4 text-sm text-gray-600">Tasks without a category: {{ uncategorized }}</p>
 {% endblock %}
 ```
 
@@ -1145,30 +1173,36 @@ How it works:
 - Renaming hits the same `UNIQUE` constraint as creating, so the same `is_unique_violation` check applies. `Ok(false)` from `rename_category` means no row had that ID, which becomes the 404 page. Because SQLx counts matched rows (Lesson 12), renaming a category to its current name still returns `Ok(true)`.
 - `error.map(String::from)` turns an `Option<&str>` into an `Option<String>` for the template.
 
-With Work holding two tasks and Study one, the list on the page contains:
+With Work holding two tasks and Study one, `grep` picks the rename inputs, the task counts, and the uncategorized line from the page:
+
+```bash
+curl -s http://127.0.0.1:3000/categories | grep -E 'name="name" value="[A-Z]|tasks</td>|without a category'
+```
+
+Output:
 
 ```text
-          <input name="name" value="Home">
-        (0 tasks)
-          <input name="name" value="Study">
-        (1 tasks)
-          <input name="name" value="Work">
-        (2 tasks)
-<p>Tasks without a category: 2</p>
+              <input name="name" value="Home" class="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+          <td class="px-6 py-4 text-sm text-gray-500">0 tasks</td>
+              <input name="name" value="Study" class="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+          <td class="px-6 py-4 text-sm text-gray-500">1 tasks</td>
+              <input name="name" value="Work" class="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+          <td class="px-6 py-4 text-sm text-gray-500">2 tasks</td>
+<p class="mt-4 text-sm text-gray-600">Tasks without a category: 2</p>
 ```
 
 Renaming Study (ID 3) works, and renaming it to an existing name is refused:
 
 ```bash
 curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" -d "name=Learning" http://127.0.0.1:3000/categories/3/rename
-curl -s -d "name=Home" http://127.0.0.1:3000/categories/3/rename | grep strong
+curl -s -d "name=Home" http://127.0.0.1:3000/categories/3/rename | grep text-red-600
 ```
 
 Output:
 
 ```text
 303 http://127.0.0.1:3000/categories
-  <br><strong>A category with this name already exists.</strong>
+  <p class="mt-1 text-sm text-red-600">A category with this name already exists.</p>
 ```
 
 ---

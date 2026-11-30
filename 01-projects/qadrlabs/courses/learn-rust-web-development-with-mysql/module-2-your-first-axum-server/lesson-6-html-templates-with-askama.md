@@ -6,7 +6,7 @@ Askama solves all of this. You write each page as an HTML file with placeholders
 
 ### What You'll Build
 
-Todo Web with real HTML pages: a base layout with a navigation bar, a home page that counts unfinished tasks, a task list with a search form, a detail page for each task, a "new task" page, and a templated 404 page. The tasks become a `Task` struct with an ID, a title, and a done flag, which is the shape they will have in MySQL.
+Todo Web with real, styled HTML pages: a base layout with a navigation bar, a white content card, and a footer, a home page that counts unfinished tasks, a task list with a search form, a detail page for each task, a "new task" page, and a templated 404 page. The tasks become a `Task` struct with an ID, a title, and a done flag, which is the shape they will have in MySQL.
 
 ### What You'll Learn
 
@@ -14,6 +14,7 @@ Todo Web with real HTML pages: a base layout with a navigation bar, a home page 
 - ✅ How to connect a template to a struct with `#[derive(Template)]`
 - ✅ How to print values with `{{ }}` and use `{% if %}` and `{% for %}` in templates
 - ✅ How to share a layout with `{% extends %}` and `{% block %}`
+- ✅ How to style the pages with Tailwind CSS loaded from a CDN
 - ✅ How to render a template in an Axum handler and handle render errors
 - ✅ Why automatic HTML escaping matters
 
@@ -57,22 +58,33 @@ Create `templates/base.html`:
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Todo Web{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a>
-  </nav>
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+<body class="bg-gray-100 text-gray-800 font-sans p-6">
+  <div class="max-w-4xl mx-auto">
+    <nav class="flex gap-4 mb-6 text-sm font-medium">
+      <a href="/" class="text-gray-600 hover:text-blue-600">Home</a>
+      <a href="/tasks" class="text-gray-600 hover:text-blue-600">Tasks</a>
+      <a href="/tasks/new" class="text-gray-600 hover:text-blue-600">New task</a>
+    </nav>
+    <div class="bg-white p-6 md:p-8 rounded-lg shadow-md">
+      <main>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <div class="mt-8 mb-6 text-center text-sm text-gray-500">
+      <a href="https://qadrlabs.com" class="text-blue-600 hover:text-blue-800 hover:underline transition" target="_blank">Learn Rust Web Development with MySQL at qadrlabs.com</a>
+    </div>
+  </div>
 </body>
 </html>
 ```
 
 This is ordinary HTML with two blocks. `{% block title %}Todo Web{% endblock %}` defines a block named `title` with default content: pages that do not override it get the title "Todo Web." `{% block content %}{% endblock %}` is an empty block that every page fills with its own content. Tags written as `{% ... %}` are template instructions; they never appear in the output.
+
+The page is styled with Tailwind CSS. The `<script src="https://cdn.tailwindcss.com"></script>` line loads Tailwind from a CDN, so there is nothing to install and no build step: the browser reads the `class` attributes and applies the matching styles. Each class does one small thing. `bg-gray-100` gives the page a light gray background, `max-w-4xl mx-auto` limits the width and centers the content, and `bg-white p-6 md:p-8 rounded-lg shadow-md` turns the area around `<main>` into a white card with padding, rounded corners, and a shadow. The footer at the bottom links to qadrlabs.com and appears on every page. You do not need to memorize the classes; they are written once in this layout and reused in the same style on every page. The CDN script is meant for learning and prototypes, which is exactly what Todo Web is.
 
 ---
 
@@ -88,8 +100,8 @@ Create `templates/home.html`:
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Todo Web</h1>
-<p>Your tasks, now in the browser. You have {{ pending }} unfinished tasks.</p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Todo Web</h1>
+<p class="text-gray-600">Your tasks, now in the browser. You have {{ pending }} unfinished tasks.</p>
 {% endblock %}
 ```
 
@@ -105,24 +117,38 @@ Create `templates/tasks/list.html`:
 {% block title %}Tasks - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Tasks</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="{{ search }}" placeholder="Search tasks">
-  <button type="submit">Search</button>
+<form method="get" action="/tasks" class="flex gap-2 mb-6">
+  <input name="search" value="{{ search }}" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Search</button>
 </form>
 
 {% if tasks.is_empty() %}
-  <p>No tasks found.</p>
+  <p class="py-6 text-center text-sm text-gray-500">No tasks found.</p>
 {% else %}
-  <ul>
-    {% for task in tasks %}
-      <li>
-        {% if task.done %}[x]{% else %}[ ]{% endif %}
-        <a href="/tasks/{{ task.id }}">{{ task.title }}</a>
-      </li>
-    {% endfor %}
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      {% for task in tasks %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/{{ task.id }}" class="text-blue-600 hover:underline">{{ task.title }}</a></td>
+          <td class="px-6 py-4 text-sm">
+            {% if task.done %}
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Done</span>
+            {% else %}
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 {% endif %}
 {% endblock %}
 ```
@@ -133,7 +159,8 @@ Here is what each part does:
 - The search form uses `method="get"`, so submitting it simply loads `/tasks?search=...`, which your `Query` extractor from Lesson 5 already understands. `value="{{ search }}"` puts the current search term back into the box, so the user can see what they searched for.
 - `{% if tasks.is_empty() %}` calls a real Rust method on the `tasks` field. Askama templates can call methods and access fields, because they are compiled into Rust code.
 - `{% for task in tasks %} ... {% endfor %}` repeats its content once for each task, just like a Rust `for` loop.
-- `{% if task.done %}[x]{% else %}[ ]{% endif %}` shows a checkbox-like marker, the same style as the command-line to-do list.
+- The tasks are shown in a `<table>` with one row per task. The `<thead>` row holds the column names, and `divide-y` draws a thin line between rows.
+- `{% if task.done %} ... {% else %} ... {% endif %}` picks one of two badges: a green "Done" badge for finished tasks and a gray "Not done" badge for the rest. The badges are `<span>` elements with rounded, colored backgrounds.
 - `{{ task.id }}` builds a link to the detail page, such as `/tasks/2`.
 
 ### Step 3: The Detail, New Task, and Not Found Pages
@@ -146,9 +173,9 @@ Create `templates/tasks/show.html`:
 {% block title %}{{ task.title }} - Todo Web{% endblock %}
 
 {% block content %}
-<h1>{{ task.title }}</h1>
-<p>Status: {% if task.done %}done{% else %}not done{% endif %}</p>
-<p><a href="/tasks">Back to all tasks</a></p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">{{ task.title }}</h1>
+<p class="text-sm text-gray-600 mb-6">Status: {% if task.done %}done{% else %}not done{% endif %}</p>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 {% endblock %}
 ```
 
@@ -160,15 +187,15 @@ The title block uses a value too, so each task page has its own browser tab titl
 {% block title %}New Task - Todo Web{% endblock %}
 
 {% block content %}
-<h1>New Task</h1>
-<form method="post" action="/tasks">
-  <input name="title" placeholder="What needs to be done?">
-  <button type="submit">Add</button>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">New Task</h1>
+<form method="post" action="/tasks" class="flex gap-2">
+  <input name="title" placeholder="What needs to be done?" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Add</button>
 </form>
 {% endblock %}
 ```
 
-This is the form from Lesson 5, moved into a template. Finally, create `templates/not_found.html`:
+This is the form from Lesson 5, moved into a template and styled like the search form: `flex gap-2` puts the input and the button side by side, and `flex-1` lets the input take the remaining width. Finally, create `templates/not_found.html`:
 
 ```html
 {% extends "base.html" %}
@@ -176,8 +203,8 @@ This is the form from Lesson 5, moved into a template. Finally, create `template
 {% block title %}Not Found - Todo Web{% endblock %}
 
 {% block content %}
-<h1>404</h1>
-<p>{{ message }}</p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">404</h1>
+<p class="text-gray-600">{{ message }}</p>
 {% endblock %}
 ```
 
@@ -397,133 +424,143 @@ Todo Web running on http://127.0.0.1:3000
 In a second terminal, request the home page:
 
 ```bash
-curl http://127.0.0.1:3000/
+curl -s http://127.0.0.1:3000/
 ```
 
 Output:
 
 ```text
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+100   1142 100   1142   0      0 920.9k      0                              0
+100   1142 100   1142   0      0 867.8k      0                              0
+100   1142 100   1142   0      0 816.4k      0                              0
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Todo Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a>
-  </nav>
-  <main>
-    
-<h1>Todo Web</h1>
-<p>Your tasks, now in the browser. You have 2 unfinished tasks.</p>
+<body class="bg-gray-100 text-gray-800 font-sans p-6">
+  <div class="max-w-4xl mx-auto">
+    <nav class="flex gap-4 mb-6 text-sm font-medium">
+      <a href="/" class="text-gray-600 hover:text-blue-600">Home</a>
+      <a href="/tasks" class="text-gray-600 hover:text-blue-600">Tasks</a>
+      <a href="/tasks/new" class="text-gray-600 hover:text-blue-600">New task</a>
+    </nav>
+    <div class="bg-white p-6 md:p-8 rounded-lg shadow-md">
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Todo Web</h1>
+<p class="text-gray-600">Your tasks, now in the browser. You have 2 unfinished tasks.</p>
 
-  </main>
+      </main>
+    </div>
+    <div class="mt-8 mb-6 text-center text-sm text-gray-500">
+      <a href="https://qadrlabs.com" class="text-blue-600 hover:text-blue-800 hover:underline transition" target="_blank">Learn Rust Web Development with MySQL at qadrlabs.com</a>
+    </div>
+  </div>
 </body>
 </html>
 ```
 
-The base layout and the home page were merged: the navigation comes from `base.html`, the content from `home.html`, and the title kept its default because `home.html` does not override it. The empty lines come from the template tags; browsers ignore this whitespace.
+The base layout and the home page were merged: the navigation, the card, and the footer come from `base.html`, the content inside `<main>` comes from `home.html`, and the title kept its default because `home.html` does not override it. The empty lines come from the template tags; browsers ignore this whitespace. `-s` (silent) hides curl's progress meter, which some terminals show when the output is piped or long.
 
 ### Step 2: Check the Task List and Search
 
 ```bash
-curl http://127.0.0.1:3000/tasks
+curl -s http://127.0.0.1:3000/tasks | sed -n '/<main>/,/<\/main>/p'
 ```
 
 Output:
 
 ```text
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Tasks - Todo Web</title>
-</head>
-<body>
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a>
-  </nav>
-  <main>
-    
-<h1>Tasks</h1>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="" placeholder="Search tasks">
-  <button type="submit">Search</button>
+<form method="get" action="/tasks" class="flex gap-2 mb-6">
+  <input name="search" value="" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Search</button>
 </form>
 
 
-  <ul>
-    
-      <li>
-        [x]
-        <a href="/tasks/1">Learn Rust</a>
-      </li>
-    
-      <li>
-        [ ]
-        <a href="/tasks/2">Build a web app</a>
-      </li>
-    
-      <li>
-        [ ]
-        <a href="/tasks/3">Connect to MySQL</a>
-      </li>
-    
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/1" class="text-blue-600 hover:underline">Learn Rust</a></td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Done</span>
+            
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/2" class="text-blue-600 hover:underline">Build a web app</a></td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/3" class="text-blue-600 hover:underline">Connect to MySQL</a></td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            
+          </td>
+        </tr>
+      
+    </tbody>
+  </table>
 
 
-  </main>
-</body>
-</html>
+      </main>
+
 ```
 
-The `for` loop produced one `<li>` per task, and the `if` inside it printed `[x]` only for the finished task.
+Every page now repeats the same head, navigation, and footer, so this command keeps only the interesting part. `sed -n '/<main>/,/<\/main>/p'` prints the lines from `<main>` to `</main>` and nothing else; you will use the same command in many later lessons. The `for` loop produced one table row per task, and the `if` inside it chose the green "Done" badge only for the finished task.
 
 ### Step 3: See Automatic Escaping
 
 Now search for something that contains HTML tags. In a URL, `<` is written as `%3C` and `>` as `%3E`, so this request searches for the text `<b>zzz</b>`:
 
 ```bash
-curl "http://127.0.0.1:3000/tasks?search=%3Cb%3Ezzz%3C/b%3E"
+curl -s "http://127.0.0.1:3000/tasks?search=%3Cb%3Ezzz%3C/b%3E" | sed -n '/<main>/,/<\/main>/p'
 ```
 
 Output:
 
 ```text
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Tasks - Todo Web</title>
-</head>
-<body>
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a>
-  </nav>
-  <main>
-    
-<h1>Tasks</h1>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="&#60;b&#62;zzz&#60;/b&#62;" placeholder="Search tasks">
-  <button type="submit">Search</button>
+<form method="get" action="/tasks" class="flex gap-2 mb-6">
+  <input name="search" value="&#60;b&#62;zzz&#60;/b&#62;" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Search</button>
 </form>
 
 
-  <p>No tasks found.</p>
+  <p class="py-6 text-center text-sm text-gray-500">No tasks found.</p>
 
 
-  </main>
-</body>
-</html>
+      </main>
+
 ```
 
 Two things happened. No task matched, so the `{% if tasks.is_empty() %}` branch showed "No tasks found." More importantly, look at the `value` attribute: `<` became `&#60;` and `>` became `&#62;`. These are HTML entities, which the browser displays as the characters `<` and `>` but never treats as tags. Askama escaped the user's input automatically. If it had not, a user could put a `<script>` tag into a link and send it to someone else, and that script would run in the victim's browser. This attack is called cross-site scripting (XSS), and with Askama you are protected by default.
@@ -531,79 +568,45 @@ Two things happened. No task matched, so the `{% if tasks.is_empty() %}` branch 
 ### Step 4: Check the Detail and 404 Pages
 
 ```bash
-curl -i http://127.0.0.1:3000/tasks/1
+curl -si http://127.0.0.1:3000/tasks/1 | sed -n '1p;/<main>/,/<\/main>/p'
 ```
 
 Output:
 
 ```text
 HTTP/1.1 200 OK
-content-type: text/html; charset=utf-8
-content-length: 360
-date: Sun, 01 Nov 2026 16:50:44 GMT
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Learn Rust</h1>
+<p class="text-sm text-gray-600 mb-6">Status: done</p>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Learn Rust - Todo Web</title>
-</head>
-<body>
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a>
-  </nav>
-  <main>
-    
-<h1>Learn Rust</h1>
-<p>Status: done</p>
-<p><a href="/tasks">Back to all tasks</a></p>
+      </main>
 
-  </main>
-</body>
-</html>
 ```
 
 ```bash
-curl -i http://127.0.0.1:3000/tasks/7
+curl -si http://127.0.0.1:3000/tasks/7 | sed -n '1p;/<main>/,/<\/main>/p'
 ```
 
 Output:
 
 ```text
 HTTP/1.1 404 Not Found
-content-type: text/html; charset=utf-8
-content-length: 319
-date: Sun, 01 Nov 2026 16:50:44 GMT
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">404</h1>
+<p class="text-gray-600">That task does not exist.</p>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Not Found - Todo Web</title>
-</head>
-<body>
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a>
-  </nav>
-  <main>
-    
-<h1>404</h1>
-<p>That task does not exist.</p>
+      </main>
 
-  </main>
-</body>
-</html>
 ```
 
-The status is `404`, and the body is a full page with the navigation, so the user can find their way back.
+`-i` adds the response headers to the output, and `1p` in the `sed` command keeps the first line, the status line. The detail page answered `200 OK`. The missing task answered `404 Not Found`, and its body is still a full page with the navigation, so the user can find their way back.
 
 ### Step 5: Click Through in the Browser
 
-Open `http://127.0.0.1:3000` and use the navigation links. Search for `rust` on the task list page: the result appears, and the search box keeps your text. Click a task to open its detail page, and watch the browser tab title change. The "New task" page still submits to `POST /tasks` and redirects back, as in Lesson 5. Stop the server with `Ctrl+C`.
+Open `http://127.0.0.1:3000` and use the navigation links. Every page shares the gray background, the white card, and the qadrlabs footer from the base layout. Search for `rust` on the task list page: the result appears, and the search box keeps your text. Click a task to open its detail page, and watch the browser tab title change. The "New task" page still submits to `POST /tasks` and redirects back, as in Lesson 5. Stop the server with `Ctrl+C`.
 
 ---
 
@@ -638,12 +641,12 @@ A few important properties of Askama:
 
 ```html
 <!-- Wrong: templates/tasks/show.html -->
-<h1>{{ task.titel }}</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">{{ task.titel }}</h1>
 ```
 
 ```html
 <!-- Correct -->
-<h1>{{ task.title }}</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">{{ task.title }}</h1>
 ```
 
 Because Askama compiles templates into Rust, this typo is caught by the compiler:
@@ -730,7 +733,7 @@ The same pair of errors repeats for every template struct. `use askama::Template
 
 **Solution for Exercise 1 and Exercise 2:**
 
-Both changes are inside the `{% else %}` branch of `templates/tasks/list.html`:
+Both changes are in `templates/tasks/list.html`: the count goes above the table, and the number gets its own "No" column:
 
 ```html
 {% extends "base.html" %}
@@ -738,26 +741,41 @@ Both changes are inside the `{% else %}` branch of `templates/tasks/list.html`:
 {% block title %}Tasks - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Tasks</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="{{ search }}" placeholder="Search tasks">
-  <button type="submit">Search</button>
+<form method="get" action="/tasks" class="flex gap-2 mb-6">
+  <input name="search" value="{{ search }}" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Search</button>
 </form>
 
 {% if tasks.is_empty() %}
-  <p>No tasks found.</p>
+  <p class="py-6 text-center text-sm text-gray-500">No tasks found.</p>
 {% else %}
-  <p>{{ tasks.len() }} tasks found.</p>
-  <ul>
-    {% for task in tasks %}
-      <li>
-        {{ loop.index }}.
-        {% if task.done %}[x]{% else %}[ ]{% endif %}
-        <a href="/tasks/{{ task.id }}">{{ task.title }}</a>
-      </li>
-    {% endfor %}
-  </ul>
+  <p class="mb-4 text-sm text-gray-600">{{ tasks.len() }} tasks found.</p>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">No</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      {% for task in tasks %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm text-gray-500">{{ loop.index }}.</td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/{{ task.id }}" class="text-blue-600 hover:underline">{{ task.title }}</a></td>
+          <td class="px-6 py-4 text-sm">
+            {% if task.done %}
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Done</span>
+            {% else %}
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 {% endif %}
 {% endblock %}
 ```
@@ -765,22 +783,35 @@ Both changes are inside the `{% else %}` branch of `templates/tasks/list.html`:
 `{{ tasks.len() }}` calls `Vec::len` on the template's field, so no extra field is needed. `loop.index` counts the iterations of the current loop starting at 1 (use `loop.index0` to start at 0). It counts positions in the list being rendered, not task IDs, so a search result always starts at `1.`. Rebuild and run, then search:
 
 ```bash
-curl "http://127.0.0.1:3000/tasks?search=build"
+curl -s "http://127.0.0.1:3000/tasks?search=build" | sed -n '/tasks found/,/<\/table>/p'
 ```
 
-The part of the output inside `<main>`:
+This time `sed` prints from the "tasks found" line to the end of the table:
 
 ```text
-  <p>1 tasks found.</p>
-  <ul>
-    
-      <li>
-        1.
-        [ ]
-        <a href="/tasks/2">Build a web app</a>
-      </li>
-    
-  </ul>
+  <p class="mb-4 text-sm text-gray-600">1 tasks found.</p>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">No</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm text-gray-500">1.</td>
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/2" class="text-blue-600 hover:underline">Build a web app</a></td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            
+          </td>
+        </tr>
+      
+    </tbody>
+  </table>
 ```
 
 The task with ID 2 is shown as number `1.`. You may want to write "1 task" instead of "1 tasks"; you could do that with an `{% if tasks.len() == 1 %}` condition.
@@ -795,9 +826,9 @@ Create `templates/about.html`:
 {% block title %}About - Todo Web{% endblock %}
 
 {% block content %}
-<h1>About Todo Web</h1>
-<p>Todo Web is the web version of the command-line to-do list.</p>
-<p>Version {{ version }}</p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">About Todo Web</h1>
+<p class="text-gray-600 mb-2">Todo Web is the web version of the command-line to-do list.</p>
+<p class="text-sm text-gray-500">Version {{ version }}</p>
 {% endblock %}
 ```
 
@@ -826,51 +857,42 @@ Register the route in `main`:
 Finally, add the link to the navigation in `templates/base.html`:
 
 ```html
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a> |
-    <a href="/about">About</a>
-  </nav>
+    <nav class="flex gap-4 mb-6 text-sm font-medium">
+      <a href="/" class="text-gray-600 hover:text-blue-600">Home</a>
+      <a href="/tasks" class="text-gray-600 hover:text-blue-600">Tasks</a>
+      <a href="/tasks/new" class="text-gray-600 hover:text-blue-600">New task</a>
+      <a href="/about" class="text-gray-600 hover:text-blue-600">About</a>
+    </nav>
 ```
 
 Template fields can be any type that can be displayed, including `&'static str`. Because the navigation lives in the base template, the new link appears on every page at once, which is the main benefit of template inheritance.
 
 ```bash
-curl http://127.0.0.1:3000/about
+curl -s http://127.0.0.1:3000/about | sed -n '/<nav/,/<\/nav>/p;/<main>/,/<\/main>/p'
 ```
 
-Output:
+The `sed` command now prints two ranges, the navigation and the main content:
 
 ```text
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>About - Todo Web</title>
-</head>
-<body>
-  <nav>
-    <a href="/">Home</a> |
-    <a href="/tasks">Tasks</a> |
-    <a href="/tasks/new">New task</a> |
-    <a href="/about">About</a>
-  </nav>
-  <main>
-    
-<h1>About Todo Web</h1>
-<p>Todo Web is the web version of the command-line to-do list.</p>
-<p>Version 0.1.0</p>
+    <nav class="flex gap-4 mb-6 text-sm font-medium">
+      <a href="/" class="text-gray-600 hover:text-blue-600">Home</a>
+      <a href="/tasks" class="text-gray-600 hover:text-blue-600">Tasks</a>
+      <a href="/tasks/new" class="text-gray-600 hover:text-blue-600">New task</a>
+      <a href="/about" class="text-gray-600 hover:text-blue-600">About</a>
+    </nav>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">About Todo Web</h1>
+<p class="text-gray-600 mb-2">Todo Web is the web version of the command-line to-do list.</p>
+<p class="text-sm text-gray-500">Version 0.1.0</p>
 
-  </main>
-</body>
-</html>
+      </main>
 ```
 
 ---
 
 ## Next Up - Lesson 7
 
-In this lesson, you moved every page of Todo Web into Askama templates. You built a base layout with blocks, printed values with `{{ }}`, used `if` and `for` in templates, connected each template to a struct, and saw automatic escaping protect the search box from injected HTML. You also introduced the `Task` struct that the database will soon fill.
+In this lesson, you moved every page of Todo Web into Askama templates. You built a base layout with blocks and Tailwind styling, printed values with `{{ }}`, used `if` and `for` in templates, connected each template to a struct, and saw automatic escaping protect the search box from injected HTML. You also introduced the `Task` struct that the database will soon fill.
 
 The sample tasks are still hard-coded in `sample_tasks()`. Module 3 connects Todo Web to MySQL. In Lesson 7, you will store the database URL in a `.env` file, load it with dotenvy, create a SQLx connection pool, and share that pool with every handler through Axum state, then prove the connection works by showing the MySQL version on a page.

@@ -221,19 +221,21 @@ Replace `templates/tasks/new.html` with:
 {% block title %}New Task - Todo Web{% endblock %}
 
 {% block content %}
-<h1>New Task</h1>
-<form method="post" action="/tasks">
-  <p>
-    <label for="title">Title</label><br>
-    <input id="title" name="title" value="{{ form.title }}" placeholder="What needs to be done?">
-    {% if let Some(error) = errors.title %}<br><strong>{{ error }}</strong>{% endif %}
-  </p>
-  <p>
-    <label for="due_date">Due date (optional)</label><br>
-    <input id="due_date" name="due_date" type="date" value="{{ form.due_date }}">
-    {% if let Some(error) = errors.due_date %}<br><strong>{{ error }}</strong>{% endif %}
-  </p>
-  <button type="submit">Add task</button>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">New Task</h1>
+<form method="post" action="/tasks" class="space-y-6">
+  <div>
+    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+    <input id="title" name="title" value="{{ form.title }}" placeholder="What needs to be done?" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    {% if let Some(error) = errors.title %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endif %}
+  </div>
+  <div>
+    <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Due date (optional)</label>
+    <input id="due_date" name="due_date" type="date" value="{{ form.due_date }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    {% if let Some(error) = errors.due_date %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endif %}
+  </div>
+  <div class="flex justify-end gap-2">
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Add task</button>
+  </div>
 </form>
 {% endblock %}
 ```
@@ -246,20 +248,22 @@ Replace `templates/tasks/edit.html` with:
 {% block title %}Edit Task - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Edit Task</h1>
-<form method="post" action="/tasks/{{ id }}/edit">
-  <p>
-    <label for="title">Title</label><br>
-    <input id="title" name="title" value="{{ form.title }}">
-    {% if let Some(error) = errors.title %}<br><strong>{{ error }}</strong>{% endif %}
-  </p>
-  <p>
-    <label for="due_date">Due date (optional)</label><br>
-    <input id="due_date" name="due_date" type="date" value="{{ form.due_date }}">
-    {% if let Some(error) = errors.due_date %}<br><strong>{{ error }}</strong>{% endif %}
-  </p>
-  <button type="submit">Save changes</button>
-  <a href="/tasks/{{ id }}">Cancel</a>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Edit Task</h1>
+<form method="post" action="/tasks/{{ id }}/edit" class="space-y-6">
+  <div>
+    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+    <input id="title" name="title" value="{{ form.title }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    {% if let Some(error) = errors.title %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endif %}
+  </div>
+  <div>
+    <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Due date (optional)</label>
+    <input id="due_date" name="due_date" type="date" value="{{ form.due_date }}" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    {% if let Some(error) = errors.due_date %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endif %}
+  </div>
+  <div class="flex justify-end items-center gap-4">
+    <a href="/tasks/{{ id }}" class="text-sm text-gray-600 hover:text-gray-900 underline">Cancel</a>
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Save changes</button>
+  </div>
 </form>
 {% endblock %}
 ```
@@ -267,7 +271,7 @@ Replace `templates/tasks/edit.html` with:
 Here is what changed in both:
 
 - Every input has `value="{{ form.... }}"`, so whatever the user submitted comes back in the field. Askama escapes it, so even input containing quotes or tags is shown safely.
-- Under each input, `{% if let Some(error) = errors.title %}` prints the message only when that field has an error.
+- Under each input, `{% if let Some(error) = errors.title %}` prints the message only when that field has an error. The message is a small red paragraph (`mt-1 text-sm text-red-600`), the same red used for errors in the qadrlabs blog tutorials.
 - The `required` attribute is gone from the title. The server now produces a clear message for a blank title, and removing the browser check lets you see that message in the browser too. You could keep `required` for convenience in a real application; the server check stays either way.
 - The edit page title no longer contains the task title, because the template only has the form. If the user has just cleared the title, there would be nothing sensible to show anyway.
 
@@ -375,54 +379,56 @@ curl -s -d "title=   &due_date=next friday" http://127.0.0.1:3000/tasks | sed -n
 Output:
 
 ```text
-  <main>
-    
-<h1>New Task</h1>
-<form method="post" action="/tasks">
-  <p>
-    <label for="title">Title</label><br>
-    <input id="title" name="title" value="   " placeholder="What needs to be done?">
-    <br><strong>Title is required.</strong>
-  </p>
-  <p>
-    <label for="due_date">Due date (optional)</label><br>
-    <input id="due_date" name="due_date" type="date" value="next friday">
-    <br><strong>Due date must be a valid date (YYYY-MM-DD).</strong>
-  </p>
-  <button type="submit">Add task</button>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-6">New Task</h1>
+<form method="post" action="/tasks" class="space-y-6">
+  <div>
+    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+    <input id="title" name="title" value="   " placeholder="What needs to be done?" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    <p class="mt-1 text-sm text-red-600">Title is required.</p>
+  </div>
+  <div>
+    <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Due date (optional)</label>
+    <input id="due_date" name="due_date" type="date" value="next friday" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    <p class="mt-1 text-sm text-red-600">Due date must be a valid date (YYYY-MM-DD).</p>
+  </div>
+  <div class="flex justify-end gap-2">
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Add task</button>
+  </div>
 </form>
 
-  </main>
+      </main>
 ```
 
 Both errors are shown at once, each under its own field, and the submitted values are back in the inputs. Nothing was saved.
 
 ### Step 2: Check the Length Rule and Escaping
 
-A 256-character title triggers the length rule. The shell builds it with `printf`:
+A 256-character title triggers the length rule. The shell builds it with `printf`. Every error message has the class `text-red-600`, so `grep` can find the error lines by that class:
 
 ```bash
-curl -s -d "title=$(printf 'a%.0s' $(seq 256))&due_date=" http://127.0.0.1:3000/tasks | grep strong
+curl -s -d "title=$(printf 'a%.0s' $(seq 256))&due_date=" http://127.0.0.1:3000/tasks | grep text-red-600
 ```
 
 Output:
 
 ```text
-    <br><strong>Title must be at most 255 characters.</strong>
+    <p class="mt-1 text-sm text-red-600">Title must be at most 255 characters.</p>
 ```
 
 Now submit HTML in the title and an impossible date:
 
 ```bash
-curl -s -d 'title=<b>bold</b>&due_date=2026-13-45' http://127.0.0.1:3000/tasks | grep -E "value=|strong"
+curl -s -d 'title=<b>bold</b>&due_date=2026-13-45' http://127.0.0.1:3000/tasks | grep -E "value=|text-red-600"
 ```
 
 Output:
 
 ```text
-    <input id="title" name="title" value="&#60;b&#62;bold&#60;/b&#62;" placeholder="What needs to be done?">
-    <input id="due_date" name="due_date" type="date" value="2026-13-45">
-    <br><strong>Due date must be a valid date (YYYY-MM-DD).</strong>
+    <input id="title" name="title" value="&#60;b&#62;bold&#60;/b&#62;" placeholder="What needs to be done?" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    <input id="due_date" name="due_date" type="date" value="2026-13-45" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    <p class="mt-1 text-sm text-red-600">Due date must be a valid date (YYYY-MM-DD).</p>
 ```
 
 The title passed validation (it is not empty and not too long), but it is shown back escaped. Month 13 does not exist, so the date was rejected.
@@ -462,25 +468,27 @@ curl -s -d "title=&due_date=2026-11-20" http://127.0.0.1:3000/tasks/2/edit | sed
 Output:
 
 ```text
-  <main>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Edit Task</h1>
+<form method="post" action="/tasks/2/edit" class="space-y-6">
+  <div>
+    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+    <input id="title" name="title" value="" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+    <p class="mt-1 text-sm text-red-600">Title is required.</p>
+  </div>
+  <div>
+    <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Due date (optional)</label>
+    <input id="due_date" name="due_date" type="date" value="2026-11-20" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
     
-<h1>Edit Task</h1>
-<form method="post" action="/tasks/2/edit">
-  <p>
-    <label for="title">Title</label><br>
-    <input id="title" name="title" value="">
-    <br><strong>Title is required.</strong>
-  </p>
-  <p>
-    <label for="due_date">Due date (optional)</label><br>
-    <input id="due_date" name="due_date" type="date" value="2026-11-20">
-    
-  </p>
-  <button type="submit">Save changes</button>
-  <a href="/tasks/2">Cancel</a>
+  </div>
+  <div class="flex justify-end items-center gap-4">
+    <a href="/tasks/2" class="text-sm text-gray-600 hover:text-gray-900 underline">Cancel</a>
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Save changes</button>
+  </div>
 </form>
 
-  </main>
+      </main>
 ```
 
 The new date the user entered is kept, even though the title failed. The task in the database is unchanged.
@@ -676,15 +684,15 @@ In `create_task`, add this block between the validation `match` and the call to 
 The check lives in the handler rather than in `validate_task`, for two reasons: it applies to creating only, and it depends on today's date, which would make `validate_task`'s tests change their result over time. `..FormErrors::default()` is struct update syntax: it fills every field you did not write (here `title`) from a default value. `is_some_and` is the same method you used for the overdue check in Lesson 10.
 
 ```bash
-curl -s -i -d "title=Pay last month's bill&due_date=2026-10-01" http://127.0.0.1:3000/tasks | grep -E "HTTP|strong"
+curl -s -i -d "title=Pay last month's bill&due_date=2026-10-01" http://127.0.0.1:3000/tasks | grep -E "HTTP|text-red-600"
 ```
 
 Output (with Exercise 3 solved as well, so the summary appears too):
 
 ```text
 HTTP/1.1 422 Unprocessable Entity
-  <p><strong>Please fix 1 error(s) below.</strong></p>
-    <br><strong>Due date cannot be in the past.</strong>
+  <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded mb-6 text-sm">Please fix 1 error(s) below.</div>
+    <p class="mt-1 text-sm text-red-600">Due date cannot be in the past.</p>
 ```
 
 **Solution for Exercise 2:**
@@ -719,11 +727,11 @@ impl FormErrors {
 }
 ```
 
-Show the summary in `templates/tasks/new.html`, right below `<h1>New Task</h1>`:
+Show the summary in `templates/tasks/new.html`, right below the `<h1>` heading:
 
 ```html
 {% if errors.count() > 0 %}
-  <p><strong>Please fix {{ errors.count() }} error(s) below.</strong></p>
+  <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded mb-6 text-sm">Please fix {{ errors.count() }} error(s) below.</div>
 {% endif %}
 ```
 
@@ -740,15 +748,15 @@ And test the method:
 `usize::from(bool)` converts `true` to `1` and `false` to `0`, so the method adds up the fields that have errors. Templates can call methods on their fields, so the template asks the errors for their count instead of receiving it as a separate field.
 
 ```bash
-curl -s -d "title=&due_date=soon" http://127.0.0.1:3000/tasks | grep strong
+curl -s -d "title=&due_date=soon" http://127.0.0.1:3000/tasks | grep text-red-600
 ```
 
 Output:
 
 ```text
-  <p><strong>Please fix 2 error(s) below.</strong></p>
-    <br><strong>Title is required.</strong>
-    <br><strong>Due date must be a valid date (YYYY-MM-DD).</strong>
+  <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded mb-6 text-sm">Please fix 2 error(s) below.</div>
+    <p class="mt-1 text-sm text-red-600">Title is required.</p>
+    <p class="mt-1 text-sm text-red-600">Due date must be a valid date (YYYY-MM-DD).</p>
 ```
 
 ---

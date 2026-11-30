@@ -38,23 +38,26 @@ Replace `templates/tasks/new.html` with:
 {% block title %}New Task - Todo Web{% endblock %}
 
 {% block content %}
-<h1>New Task</h1>
-<form method="post" action="/tasks">
-  <p>
-    <label for="title">Title</label><br>
-    <input id="title" name="title" placeholder="What needs to be done?" required>
-  </p>
-  <p>
-    <label for="due_date">Due date (optional)</label><br>
-    <input id="due_date" name="due_date" type="date">
-  </p>
-  <button type="submit">Add task</button>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">New Task</h1>
+<form method="post" action="/tasks" class="space-y-6">
+  <div>
+    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+    <input id="title" name="title" placeholder="What needs to be done?" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  </div>
+  <div>
+    <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">Due date (optional)</label>
+    <input id="due_date" name="due_date" type="date" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  </div>
+  <div class="flex justify-end gap-2">
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Add task</button>
+  </div>
 </form>
 {% endblock %}
 ```
 
 Here is what changed:
 
+- Each field sits in its own `<div>`, and `space-y-6` on the form puts the same space between them. The labels use `block` so they sit above their inputs, and `w-full` makes every input as wide as the card.
 - Each input has a `<label>` whose `for` attribute matches the input's `id`. Clicking the label focuses the field, and screen readers announce the label when the field is focused.
 - `required` on the title makes the browser refuse to submit the form while the field is empty. This is a convenience for the user, not a security measure: anyone can send a request without a browser, as you do with `curl`. The server must check the data itself, which the handler does in Section 3.
 - `type="date"` shows a date picker. Whatever date format the user sees in their language, the browser always sends the value as `YYYY-MM-DD`, for example `2026-11-12`. An empty date field is sent as an empty string.
@@ -181,15 +184,17 @@ curl -s -L -d "title=  Read the Axum docs  &due_date=" http://127.0.0.1:3000/tas
 Output:
 
 ```text
-  <main>
-    
-<h1>Read the Axum docs</h1>
-<p>Status: not done</p>
-<p>Due date: none</p>
-<p>Created: 2026-11-01 17:04</p>
-<p><a href="/tasks">Back to all tasks</a></p>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Read the Axum docs</h1>
+<div class="space-y-1 text-sm text-gray-600 mb-6">
+  <p>Status: not done</p>
+  <p>Due date: none</p>
+  <p>Created: 2026-11-30 16:49</p>
+</div>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 
-  </main>
+      </main>
 ```
 
 The spaces were trimmed, the empty date became "none," and the page shown is the detail page of the task that was just inserted.
@@ -390,11 +395,11 @@ A `String` field is required. `#[serde(default)]` tells serde to use the type's 
 
 **Solution for Exercise 1:**
 
-Add the button to `templates/tasks/new.html`, after the existing one:
+Add the button to `templates/tasks/new.html`, after the existing one. The white button with a gray border marks it as the secondary action:
 
 ```html
-  <button type="submit">Add task</button>
-  <button type="submit" name="next" value="new">Add and create another</button>
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-md shadow-sm">Add task</button>
+    <button type="submit" name="next" value="new" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-2 px-6 rounded-md shadow-sm">Add and create another</button>
 ```
 
 Add the field to `NewTask`:
@@ -431,12 +436,12 @@ Output:
 
 **Solution for Exercise 2:**
 
-Add `#[serde(default)]` to the `due_date` field, as shown in Error 3 of Section 6. Then add the form to `templates/tasks/list.html`, right below `<h1>Tasks</h1>`:
+Add `#[serde(default)]` to the `due_date` field, as shown in Error 3 of Section 6. Then add the form to `templates/tasks/list.html`, right below the `<h1>` heading:
 
 ```html
-<form method="post" action="/tasks">
-  <input name="title" placeholder="Quick add a task" required>
-  <button type="submit">Add</button>
+<form method="post" action="/tasks" class="flex gap-2 mb-4">
+  <input name="title" placeholder="Quick add a task" required class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Add</button>
 </form>
 ```
 
@@ -500,10 +505,10 @@ Change the last line of `create_task`:
 And show the message in `templates/tasks/show.html`, as the first line inside `{% block content %}`:
 
 ```html
-{% if created %}<p><strong>Task created.</strong></p>{% endif %}
+{% if created %}<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6" role="alert">Task created.</div>{% endif %}
 ```
 
-serde parses `true` and `false` from the query string into a `bool`. Because the field is an `Option`, a normal visit to `/tasks/7` without the parameter still works, and `unwrap_or(false)` hides the message. If the user refreshes, the message appears again, since the URL still contains the flag. Messages that appear exactly once, often called flash messages, need a session or a cookie to remember that they were already shown, which is beyond this course.
+The message uses the same green alert box as the success messages in the qadrlabs blog tutorials. serde parses `true` and `false` from the query string into a `bool`. Because the field is an `Option`, a normal visit to `/tasks/7` without the parameter still works, and `unwrap_or(false)` hides the message. If the user refreshes, the message appears again, since the URL still contains the flag. Messages that appear exactly once, often called flash messages, need a session or a cookie to remember that they were already shown, which is beyond this course.
 
 ```bash
 curl -s -L -d "title=Water the plants&due_date=" http://127.0.0.1:3000/tasks | sed -n '/<main>/,/<\/main>/p'
@@ -512,16 +517,18 @@ curl -s -L -d "title=Water the plants&due_date=" http://127.0.0.1:3000/tasks | s
 Output:
 
 ```text
-  <main>
-    
-<p><strong>Task created.</strong></p>
-<h1>Water the plants</h1>
-<p>Status: not done</p>
-<p>Due date: none</p>
-<p>Created: 2026-11-01 17:05</p>
-<p><a href="/tasks">Back to all tasks</a></p>
+      <main>
+        
+<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6" role="alert">Task created.</div>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Water the plants</h1>
+<div class="space-y-1 text-sm text-gray-600 mb-6">
+  <p>Status: not done</p>
+  <p>Due date: none</p>
+  <p>Created: 2026-11-30 16:49</p>
+</div>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 
-  </main>
+      </main>
 ```
 
 ---

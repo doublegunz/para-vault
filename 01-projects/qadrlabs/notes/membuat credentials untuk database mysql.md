@@ -124,3 +124,18 @@ GRANT REFERENCES ON db_lms_test.* TO 'lms_test_user'@'localhost';
 
 FLUSH PRIVILEGES;
 ```
+
+untuk artikel rust crud blog (axum + mysql)
+```
+CREATE DATABASE db_rust_blog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'rust_blog_user'@'localhost' IDENTIFIED BY 'secret_password';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON db_rust_blog.* TO 'rust_blog_user'@'localhost';
+
+GRANT CREATE, ALTER, DROP, INDEX ON db_rust_blog.* TO 'rust_blog_user'@'localhost';
+
+GRANT REFERENCES ON db_rust_blog.* TO 'rust_blog_user'@'localhost';
+
+FLUSH PRIVILEGES;
+```

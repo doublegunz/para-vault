@@ -82,11 +82,15 @@ The old `templates/not_found.html` only handled 404s. Delete it, and create `tem
 {% block title %}{{ title }} - Todo Web{% endblock %}
 
 {% block content %}
-<h1>{{ status }} {{ title }}</h1>
-<p>{{ message }}</p>
-<p><a href="/tasks">Back to your tasks</a></p>
+<div class="py-8 text-center">
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ status }} {{ title }}</h1>
+  <p class="text-gray-600 mb-6">{{ message }}</p>
+  <a href="/tasks" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Back to your tasks</a>
+</div>
 {% endblock %}
 ```
+
+The message is centered inside the card (`py-8 text-center`), and the link back to the task list is styled as a blue button, so a lost user sees the way out at once.
 
 In `src/main.rs`, replace `NotFoundTemplate` with the struct for the new template:
 
@@ -321,13 +325,15 @@ curl -s http://127.0.0.1:3000/tasks/999 | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>404 Not Found</h1>
-<p>The page or task you are looking for does not exist.</p>
-<p><a href="/tasks">Back to your tasks</a></p>
+      <main>
+        
+<div class="py-8 text-center">
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">404 Not Found</h1>
+  <p class="text-gray-600 mb-6">The page or task you are looking for does not exist.</p>
+  <a href="/tasks" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Back to your tasks</a>
+</div>
 
-  </main>
+      </main>
 ```
 
 Unknown pages and actions on missing tasks give the same status:
@@ -371,13 +377,15 @@ curl -s http://127.0.0.1:3000/tasks | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>500 Server Error</h1>
-<p>Something went wrong on our side. Please try again later.</p>
-<p><a href="/tasks">Back to your tasks</a></p>
+      <main>
+        
+<div class="py-8 text-center">
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">500 Server Error</h1>
+  <p class="text-gray-600 mb-6">Something went wrong on our side. Please try again later.</p>
+  <a href="/tasks" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Back to your tasks</a>
+</div>
 
-  </main>
+      </main>
 ```
 
 The user gets a calm error page inside the normal layout. The server terminal shows what really happened, once per failed request:
@@ -624,15 +632,15 @@ And add the check at the start of `show_task`, after the extractors:
 `Display` is the trait behind `{}` in `format!` and `println!`, as in the first course. With it, `eprintln!("{self}")` prints the right description for any variant. The `match` now borrows `self` (`match &self`), because `self` is still needed afterwards for printing. Matching on a reference gives references to the fields, so `message` is a `&&'static str`, and `*message` removes one layer to get the `&'static str` the tuple needs; without the `*`, the compiler reports `expected (StatusCode, &str, &str), found (StatusCode, &str, &&str)`. The pattern `AppError::Database(_) | AppError::Template(_)` matches either variant in one arm.
 
 ```bash
-curl -s -i http://127.0.0.1:3000/tasks/0 | grep -E "HTTP|<h1>|<p>Task"
+curl -s -i http://127.0.0.1:3000/tasks/0 | grep -E "HTTP|<h1|<p"
 ```
 
 Output:
 
 ```text
 HTTP/1.1 400 Bad Request
-<h1>400 Bad Request</h1>
-<p>Task numbers start at 1.</p>
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">400 Bad Request</h1>
+  <p class="text-gray-600 mb-6">Task numbers start at 1.</p>
 ```
 
 With the table renamed as in Section 5, the log line now comes from the `Display` implementation:
@@ -668,15 +676,15 @@ async fn show_task(
 When an extractor is wrapped in `Result<Extractor, Rejection>`, Axum always calls the handler and passes either the extracted value or the reason extraction failed. `map_err(|_| AppError::NotFound)?` turns a failed parse into your 404 page. `let Path(id) = ...` destructures the successful value, just like the pattern in the parameter list did before. A path such as `/tasks/abc` cannot point to a task, so `404` is a sensible answer.
 
 ```bash
-curl -s -i http://127.0.0.1:3000/tasks/abc | grep -E "HTTP|<h1>|<p>The"
+curl -s -i http://127.0.0.1:3000/tasks/abc | grep -E "HTTP|<h1|<p"
 ```
 
 Output:
 
 ```text
 HTTP/1.1 404 Not Found
-<h1>404 Not Found</h1>
-<p>The page or task you are looking for does not exist.</p>
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">404 Not Found</h1>
+  <p class="text-gray-600 mb-6">The page or task you are looking for does not exist.</p>
 ```
 
 ---

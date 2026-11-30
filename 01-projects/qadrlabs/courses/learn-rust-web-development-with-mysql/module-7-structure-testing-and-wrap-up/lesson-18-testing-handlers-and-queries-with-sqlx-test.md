@@ -607,4 +607,4 @@ All seven handler tests pass, and the whole suite now has nineteen tests.
 
 In this lesson, you added database tests with `#[sqlx::test]`, which gives every test a fresh database with all migrations applied and keeps it for inspection when the test fails, and handler tests that send requests to `routes::app` with `oneshot` and check status codes, redirects, HTML, and the stored data. Sixteen tests now guard Todo Web.
 
-Todo Web is complete in features, tested, and well organized. In the final lesson, you will make it ready to run for real: log every request with `tracing` and `tower-http`, replace the `eprintln!` calls with structured log messages, serve a stylesheet as a static file, build an optimized release binary, and review everything you built in this course.
+Todo Web is complete in features, tested, and well organized. In the final lesson, you will make it ready to run for real: log every request with `tracing` and `tower-http`, replace the `eprintln!` calls with structured log messages, serve a site icon as a static file, build an optimized release binary, and review everything you built in this course.

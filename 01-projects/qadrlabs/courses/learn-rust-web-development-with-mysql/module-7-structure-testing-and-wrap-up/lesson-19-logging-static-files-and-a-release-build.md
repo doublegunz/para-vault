@@ -1,12 +1,12 @@
 ## 1. Before You Begin
 
-Todo Web is feature complete. It stores tasks and categories in MySQL, validates every form, shows proper error pages, filters and paginates the task list, and has sixteen tests. A few things still separate it from an application you would happily run for real. The server prints a handful of `println!` lines at startup and nothing at all while it works, so you cannot see which requests arrive, how long they take, or which ones fail. Every page is unstyled HTML. And so far, you have only ever run the slow, unoptimized debug build.
+Todo Web is feature complete. It stores tasks and categories in MySQL, validates every form, shows proper error pages, filters and paginates the task list, and has sixteen tests. A few things still separate it from an application you would happily run for real. The server prints a handful of `println!` lines at startup and nothing at all while it works, so you cannot see which requests arrive, how long they take, or which ones fail. The pages are styled with Tailwind from a CDN, but the application cannot serve a file of its own yet, not even the small icon in the browser tab. And so far, you have only ever run the slow, unoptimized debug build.
 
-This final lesson fixes all three. You will set up `tracing`, Rust's standard library for structured logging, and add `tower-http`'s trace layer so every request is logged with its method, path, status, and duration. You will serve a CSS file from a `static` folder, build an optimized release binary, and run it. The lesson ends with a review of everything you built in this course and ideas for where to go next.
+This final lesson fixes all three. You will set up `tracing`, Rust's standard library for structured logging, and add `tower-http`'s trace layer so every request is logged with its method, path, status, and duration. You will serve an icon file from a `static` folder, build an optimized release binary, and run it. The lesson ends with a review of everything you built in this course and ideas for where to go next.
 
 ### What You'll Build
 
-Todo Web with structured log output (startup messages, one line per request, and error details), a stylesheet served at `/static/style.css` and linked from the base layout, and an optimized release binary under `target/release/`.
+Todo Web with structured log output (startup messages, one line per request, and error details), a site icon served at `/static/favicon.svg` and linked from the base layout, and an optimized release binary under `target/release/`.
 
 ### What You'll Learn
 
@@ -187,59 +187,22 @@ Layers added with `.layer` apply to everything registered before them, including
 
 ---
 
-## 3. Serve a Stylesheet
+## 3. Serve a Site Icon
 
-Static files are files sent to the browser exactly as they are: stylesheets, images, scripts, fonts. `ServeDir` from `tower-http` serves a whole folder, with the right `content-type` for each file and support for browser caching.
+Static files are files sent to the browser exactly as they are: images, icons, stylesheets, scripts, fonts. `ServeDir` from `tower-http` serves a whole folder, with the right `content-type` for each file and support for browser caching. Todo Web already gets its styles from the Tailwind CDN, so the file you will serve is the small icon that browsers show in the tab, called a favicon.
 
-### Step 1: Create the Stylesheet
+### Step 1: Create the Icon
 
-Create a folder named `static` next to `Cargo.toml`, and in it `style.css`:
+Create a folder named `static` next to `Cargo.toml`, and in it `favicon.svg`:
 
-```css
-body {
-  font-family: system-ui, sans-serif;
-  max-width: 48rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
-  color: #1f2933;
-  background: #f8fafc;
-}
-
-nav {
-  padding-bottom: 0.75rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid #d9e2ec;
-}
-
-a {
-  color: #2563eb;
-}
-
-ul {
-  padding-left: 1.25rem;
-}
-
-li {
-  margin: 0.4rem 0;
-}
-
-input,
-select,
-button {
-  font: inherit;
-  padding: 0.3rem 0.5rem;
-}
-
-form {
-  margin: 0.5rem 0;
-}
-
-strong {
-  color: #b91c1c;
-}
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="6" fill="#2563eb"/>
+  <path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
 ```
 
-The rules give the pages a readable width, a system font, some spacing, and red error messages (the forms use `<strong>` for errors). Feel free to adjust them; this is the only CSS in the course.
+SVG is an image format written as text, so you can create it in your editor. `<rect>` draws a blue square with rounded corners (the same blue as the buttons, `#2563eb`), and `<path>` draws a white check mark on top of it. Feel free to change the colors.
 
 ### Step 2: Link It from the Base Layout
 
@@ -250,12 +213,14 @@ In `templates/base.html`, add a `<link>` element below the `<title>`:
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Todo Web{% endblock %}</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 ```
 
-Every page extends the base layout, so every page now loads the stylesheet. In `routes.rs`, `nest_service("/static", ServeDir::new("static"))` connects the two: a request for `/static/style.css` is answered with the file `static/style.css`. `ServeDir` is a Tower service, not an Axum handler, which is why it is attached with `nest_service` instead of `route`. Its path `static` is relative to the folder where the program runs, a detail that matters in Section 7.
+Every page extends the base layout, so every page now points the browser to the icon. In `routes.rs`, `nest_service("/static", ServeDir::new("static"))` connects the two: a request for `/static/favicon.svg` is answered with the file `static/favicon.svg`. `ServeDir` is a Tower service, not an Axum handler, which is why it is attached with `nest_service` instead of `route`. Its path `static` is relative to the folder where the program runs, a detail that matters in Section 7. The same folder can later hold images or your own CSS and JavaScript files.
 
 ---
 
@@ -280,12 +245,12 @@ Each line has a UTC timestamp, a level, the module that logged it (`todo_web`), 
 
 ### Step 1: Watch Requests in the Log
 
-In a second terminal, send a few requests: a page, the stylesheet, a missing file, and an invalid form:
+In a second terminal, send a few requests: a page, the icon, a missing file, and an invalid form:
 
 ```bash
 curl -s -o /dev/null http://127.0.0.1:3000/tasks
-curl -s -i http://127.0.0.1:3000/static/style.css | head -5
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/static/missing.css
+curl -s -i http://127.0.0.1:3000/static/favicon.svg | head -5
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/static/missing.svg
 curl -s -o /dev/null -d "title=&due_date=" http://127.0.0.1:3000/tasks
 ```
 
@@ -293,20 +258,20 @@ Output:
 
 ```text
 HTTP/1.1 200 OK
-content-type: text/css
+content-type: image/svg+xml
 accept-ranges: bytes
-last-modified: Sun, 01 Nov 2026 17:34:02 GMT
-etag: "6ae7780a.3329916b-1cd"
+last-modified: Mon, 30 Nov 2026 16:58:00 GMT
+etag: "6b0dab18.3130e1b5-fe"
 404
 ```
 
-The stylesheet is served with `content-type: text/css`, plus `last-modified` and `etag` headers that let the browser cache it. A missing static file gets a plain `404` from `ServeDir`. The server terminal shows one line per request:
+The icon is served with `content-type: image/svg+xml`, plus `last-modified` and `etag` headers that let the browser cache it. A missing static file gets a plain `404` from `ServeDir`. The server terminal shows one line per request:
 
 ```text
-2026-11-01T17:34:24.958906Z  INFO request{method=GET uri=/tasks version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=2 ms status=200
-2026-11-01T17:34:24.965129Z  INFO request{method=GET uri=/static/style.css version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=200
-2026-11-01T17:34:24.971231Z  INFO request{method=GET uri=/static/missing.css version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=404
-2026-11-01T17:34:24.977477Z  INFO request{method=POST uri=/tasks version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=422
+2026-11-30T16:58:10.946565Z  INFO request{method=GET uri=/tasks version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=9 ms status=200
+2026-11-30T16:58:10.957265Z  INFO request{method=GET uri=/static/favicon.svg version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=200
+2026-11-30T16:58:10.962982Z  INFO request{method=GET uri=/static/missing.svg version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=404
+2026-11-30T16:58:10.968746Z  INFO request{method=POST uri=/tasks version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=422
 ```
 
 Each line carries the request's method, path, and HTTP version (from the span), the latency, and the status code. You can see at a glance that the form submission returned `422`.
@@ -333,7 +298,7 @@ The first is your `tracing::error!` from `AppError`, with the `error` field. Bec
 
 ### Step 3: Look at the Pages
 
-Start the server again and open `http://127.0.0.1:3000` in the browser. Every page now uses the stylesheet: the content is centered, the fonts are cleaner, and validation errors on the forms appear in red.
+Start the server again and open `http://127.0.0.1:3000` in the browser. The tab now shows the blue check mark icon next to the page title. Click through the pages once more: the task table, the forms with their red error messages, the categories page, and the error page all share the layout from `base.html`. In the server terminal, you can see the browser request `/static/favicon.svg` along with the pages.
 
 ---
 
@@ -459,16 +424,16 @@ cd /tmp
 DATABASE_URL=mysql://todo_user:todo_password@localhost:3306/db_rust_todo ~/todo-web/target/release/todo-web
 ```
 
-(Adjust the path to where your project lives.) The application starts and the pages work, but the stylesheet request fails:
+(Adjust the path to where your project lives.) The application starts and the pages work, but the icon request fails:
 
 ```text
-2026-11-01T17:36:06.111866Z  INFO todo_web: connected to MySQL
-2026-11-01T17:36:06.112714Z  INFO todo_web: migrations are up to date
-2026-11-01T17:36:06.112804Z  INFO todo_web: Todo Web running on http://127.0.0.1:3000
-2026-11-01T17:36:07.114607Z  INFO request{method=GET uri=/static/style.css version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=404
+2026-11-30T16:58:26.195329Z  INFO todo_web: connected to MySQL
+2026-11-30T16:58:26.196023Z  INFO todo_web: migrations are up to date
+2026-11-30T16:58:26.196089Z  INFO todo_web: Todo Web running on http://127.0.0.1:3000
+2026-11-30T16:58:28.213998Z  INFO request{method=GET uri=/static/favicon.svg version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=404
 ```
 
-`ServeDir::new("static")` looked for `/tmp/static/style.css`. Without `DATABASE_URL` set by hand, the program would not even start, because there is no `.env` in `/tmp`: it stops with `DATABASE_URL must be set in .env: NotPresent`, the error from Lesson 7. Always start the program from the folder that contains `static/` (and `.env`, if you use one). Process managers such as systemd have a "working directory" setting for exactly this purpose.
+`ServeDir::new("static")` looked for `/tmp/static/favicon.svg`. Without `DATABASE_URL` set by hand, the program would not even start, because there is no `.env` in `/tmp`: it stops with `DATABASE_URL must be set in .env: NotPresent`, the error from Lesson 7. Always start the program from the folder that contains `static/` (and `.env`, if you use one). Process managers such as systemd have a "working directory" setting for exactly this purpose.
 
 **Error 3: TraceLayer without INFO levels**
 
@@ -599,6 +564,6 @@ Here are some directions for what to learn next:
 - **Deploy Todo Web.** Rent a small Linux server, install MySQL, copy the release binary and the `static` folder, run it with systemd, and put Nginx with a free HTTPS certificate in front of it.
 - **Build a JSON API.** Add routes under `/api` that return tasks as JSON with Axum's `Json` extractor and response type, so a mobile app or a JavaScript front end could use the same data.
 - **Try compile-time checked queries.** SQLx's `query!` and `query_as!` macros verify your SQL against the database schema during compilation. Now that you know the runtime functions well, the macros are a natural next step.
-- **Keep improving the app.** Due date reminders, task priorities, drag-and-drop ordering, a dark theme in the stylesheet, or a "completed this week" statistic on the home page. Each one is a chance to practice migrations, queries, templates, and tests.
+- **Keep improving the app.** Due date reminders, task priorities, drag-and-drop ordering, a dark mode with Tailwind's `dark:` classes, or a "completed this week" statistic on the home page. Each one is a chance to practice migrations, queries, templates, and tests.
 
 Thank you for following the course to the end. Keep building!

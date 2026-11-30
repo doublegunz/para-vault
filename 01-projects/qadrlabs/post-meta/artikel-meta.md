@@ -167,3 +167,10 @@
 **Short description:** Install PHP 8.6 with PHP-FPM and Laravel extensions on Ubuntu 26.04 from packages.sury.org, side by side with PHP 8.5, with real terminal output. (145 chars)
 **Category:** PHP
 **Tags:** php, php-8.6, php-fpm, ubuntu, sury, laravel
+
+## 2026-11-30 - Rust CRUD blog with Axum and MySQL
+**File:** 01-projects/qadrlabs/post/01-draft/rust-crud-tutorial-build-a-simple-blog-with-axum-and-mysql.md
+**Title:** Rust CRUD Tutorial: Build a Simple Blog with Axum and MySQL
+**Short description:** Rebuild the Laravel 13 blog CRUD tutorial in Rust with Axum, SQLx, and Askama: MySQL migrations, validation, pagination, flash messages, and a 404. (147 chars)
+**Category:** Rust
+**Tags:** rust, axum, sqlx, askama, mysql, mariadb, crud, web-development, tokio, laravel

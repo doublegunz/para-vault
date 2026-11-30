@@ -191,9 +191,9 @@ Replace `templates/home.html` with:
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Todo Web</h1>
-<p>You have {{ pending }} unfinished tasks out of {{ total }}.</p>
-<p><a href="/tasks">See all tasks</a> or <a href="/tasks/new">add a new one</a>.</p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Todo Web</h1>
+<p class="text-gray-600">You have {{ pending }} unfinished tasks out of {{ total }}.</p>
+<p class="mt-4 text-sm"><a href="/tasks" class="text-blue-600 hover:underline">See all tasks</a> or <a href="/tasks/new" class="text-blue-600 hover:underline">add a new one</a>.</p>
 {% endblock %}
 ```
 
@@ -207,30 +207,45 @@ Replace `templates/tasks/list.html` with:
 {% block title %}Tasks - Todo Web{% endblock %}
 
 {% block content %}
-<h1>Tasks</h1>
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="{{ search }}" placeholder="Search tasks">
-  <button type="submit">Search</button>
+<form method="get" action="/tasks" class="flex gap-2 mb-6">
+  <input name="search" value="{{ search }}" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Search</button>
 </form>
 
 {% if tasks.is_empty() %}
-  <p>No tasks found.</p>
+  <p class="py-6 text-center text-sm text-gray-500">No tasks found.</p>
 {% else %}
-  <ul>
-    {% for task in tasks %}
-      <li>
-        {% if task.done %}[x]{% else %}[ ]{% endif %}
-        <a href="/tasks/{{ task.id }}">{{ task.title }}</a>
-        {% if let Some(date) = task.due_date %}(due {{ date }}){% endif %}
-      </li>
-    {% endfor %}
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due date</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      {% for task in tasks %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/{{ task.id }}" class="text-blue-600 hover:underline">{{ task.title }}</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">{% if let Some(date) = task.due_date %}{{ date }}{% endif %}</td>
+          <td class="px-6 py-4 text-sm">
+            {% if task.done %}
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Done</span>
+            {% else %}
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 {% endif %}
 {% endblock %}
 ```
 
-The only new line is `{% if let Some(date) = task.due_date %}`. It works exactly like `if let` in Rust: when the task has a due date, `date` holds it and the text is printed; when the field is `None`, nothing is printed. A `NaiveDate` displays as `2026-11-30`.
+The table gets a new "Due date" column: one more `<th>` in the header and one more `<td>` in each row. The cell uses `{% if let Some(date) = task.due_date %}`, which works exactly like `if let` in Rust: when the task has a due date, `date` holds it and is printed; when the field is `None`, the cell stays empty. A `NaiveDate` displays as `2026-11-30`.
 
 ### Step 3: Show the Details
 
@@ -242,15 +257,17 @@ Replace `templates/tasks/show.html` with:
 {% block title %}{{ task.title }} - Todo Web{% endblock %}
 
 {% block content %}
-<h1>{{ task.title }}</h1>
-<p>Status: {% if task.done %}done{% else %}not done{% endif %}</p>
-<p>Due date: {% if let Some(date) = task.due_date %}{{ date.format("%d %B %Y") }}{% else %}none{% endif %}</p>
-<p>Created: {{ task.created_at.format("%Y-%m-%d %H:%M") }}</p>
-<p><a href="/tasks">Back to all tasks</a></p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">{{ task.title }}</h1>
+<div class="space-y-1 text-sm text-gray-600 mb-6">
+  <p>Status: {% if task.done %}done{% else %}not done{% endif %}</p>
+  <p>Due date: {% if let Some(date) = task.due_date %}{{ date.format("%d %B %Y") }}{% else %}none{% endif %}</p>
+  <p>Created: {{ task.created_at.format("%Y-%m-%d %H:%M") }}</p>
+</div>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 {% endblock %}
 ```
 
-Templates can call methods, so dates can be formatted right where they are shown. chrono's `format` takes a pattern: `%d` is the day, `%B` the full month name, `%Y` the four-digit year, and `%H:%M` the hours and minutes. The detail page shows `30 November 2026`, a friendlier format than the list.
+The three facts are grouped in a `<div>` with `space-y-1`, which adds a little space between the lines. Templates can call methods, so dates can be formatted right where they are shown. chrono's `format` takes a pattern: `%d` is the day, `%B` the full month name, `%Y` the four-digit year, and `%H:%M` the hours and minutes. The detail page shows `30 November 2026`, a friendlier format than the list.
 
 ---
 
@@ -281,13 +298,13 @@ curl -s http://127.0.0.1:3000/ | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>Todo Web</h1>
-<p>You have 1 unfinished tasks out of 2.</p>
-<p><a href="/tasks">See all tasks</a> or <a href="/tasks/new">add a new one</a>.</p>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Todo Web</h1>
+<p class="text-gray-600">You have 1 unfinished tasks out of 2.</p>
+<p class="mt-4 text-sm"><a href="/tasks" class="text-blue-600 hover:underline">See all tasks</a> or <a href="/tasks/new" class="text-blue-600 hover:underline">add a new one</a>.</p>
 
-  </main>
+      </main>
 ```
 
 These numbers come from the two rows the playground left behind: `Learn Rust` (done) and `Build a web app` (not done). If you ran the Lesson 9 exercises, your numbers will be different.
@@ -301,34 +318,51 @@ curl -s http://127.0.0.1:3000/tasks | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>Tasks</h1>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="" placeholder="Search tasks">
-  <button type="submit">Search</button>
+<form method="get" action="/tasks" class="flex gap-2 mb-6">
+  <input name="search" value="" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Search</button>
 </form>
 
 
-  <ul>
-    
-      <li>
-        [ ]
-        <a href="/tasks/2">Build a web app</a>
-        (due 2026-11-30)
-      </li>
-    
-      <li>
-        [x]
-        <a href="/tasks/1">Learn Rust</a>
-        
-      </li>
-    
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due date</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/2" class="text-blue-600 hover:underline">Build a web app</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-30</td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/1" class="text-blue-600 hover:underline">Learn Rust</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Done</span>
+            
+          </td>
+        </tr>
+      
+    </tbody>
+  </table>
 
 
-  </main>
+      </main>
 ```
 
 The unfinished task comes first because of `ORDER BY done, id`, and only it has a due date.
@@ -350,40 +384,61 @@ curl -s http://127.0.0.1:3000/tasks | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>Tasks</h1>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="" placeholder="Search tasks">
-  <button type="submit">Search</button>
+<form method="get" action="/tasks" class="flex gap-2 mb-6">
+  <input name="search" value="" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Search</button>
 </form>
 
 
-  <ul>
-    
-      <li>
-        [ ]
-        <a href="/tasks/2">Build a web app</a>
-        (due 2026-11-30)
-      </li>
-    
-      <li>
-        [ ]
-        <a href="/tasks/4">Write the first handler test</a>
-        
-      </li>
-    
-      <li>
-        [x]
-        <a href="/tasks/1">Learn Rust</a>
-        
-      </li>
-    
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due date</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/2" class="text-blue-600 hover:underline">Build a web app</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500">2026-11-30</td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/4" class="text-blue-600 hover:underline">Write the first handler test</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            
+          </td>
+        </tr>
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/1" class="text-blue-600 hover:underline">Learn Rust</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Done</span>
+            
+          </td>
+        </tr>
+      
+    </tbody>
+  </table>
 
 
-  </main>
+      </main>
 ```
 
 The new task appears immediately. Its ID is 4, not 3: the playground deleted task 3 in Lesson 9, and MySQL never reuses `AUTO_INCREMENT` values.
@@ -397,28 +452,41 @@ curl -s "http://127.0.0.1:3000/tasks?search=test" | sed -n '/<main>/,/<\/main>/p
 Output:
 
 ```text
-  <main>
-    
-<h1>Tasks</h1>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Tasks</h1>
 
-<form method="get" action="/tasks">
-  <input name="search" value="test" placeholder="Search tasks">
-  <button type="submit">Search</button>
+<form method="get" action="/tasks" class="flex gap-2 mb-6">
+  <input name="search" value="test" placeholder="Search tasks" class="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 outline-none">
+  <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md shadow-sm">Search</button>
 </form>
 
 
-  <ul>
-    
-      <li>
-        [ ]
-        <a href="/tasks/4">Write the first handler test</a>
-        
-      </li>
-    
-  </ul>
+  <table class="min-w-full border border-gray-200">
+    <thead class="bg-gray-50 border-b border-gray-200">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due date</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200">
+      
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-sm font-medium"><a href="/tasks/4" class="text-blue-600 hover:underline">Write the first handler test</a></td>
+          <td class="px-6 py-4 text-sm text-gray-500"></td>
+          <td class="px-6 py-4 text-sm">
+            
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Not done</span>
+            
+          </td>
+        </tr>
+      
+    </tbody>
+  </table>
 
 
-  </main>
+      </main>
 ```
 
 The filtering now happens in MySQL with `LIKE`.
@@ -432,15 +500,17 @@ curl -s http://127.0.0.1:3000/tasks/2 | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>Build a web app</h1>
-<p>Status: not done</p>
-<p>Due date: 30 November 2026</p>
-<p>Created: 2026-11-01 16:59</p>
-<p><a href="/tasks">Back to all tasks</a></p>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Build a web app</h1>
+<div class="space-y-1 text-sm text-gray-600 mb-6">
+  <p>Status: not done</p>
+  <p>Due date: 30 November 2026</p>
+  <p>Created: 2026-11-30 23:46</p>
+</div>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 
-  </main>
+      </main>
 ```
 
 Your creation time will match the moment you ran the playground. SQLx sets every connection's time zone to UTC, so times stored by the application are in UTC. A task added with the `mysql` client, like task 4, uses the server's local time zone instead, so its time may look shifted by a few hours.
@@ -643,22 +713,24 @@ async fn show_task(
 And show it in `templates/tasks/show.html`, below the status line:
 
 ```html
-{% if overdue %}<p><strong>This task is overdue!</strong></p>{% endif %}
+  {% if overdue %}<p class="font-semibold text-red-600">This task is overdue!</p>{% endif %}
 ```
 
-`Local::now()` is the current date and time in the computer's time zone, and `date_naive()` keeps only the date. `is_some_and` returns `true` only when the `Option` holds a value and the closure returns `true`, so tasks without a due date are never overdue. Keeping the calculation in Rust keeps the template simple. To test it, add a task with a past due date, for example `INSERT INTO tasks (title, due_date) VALUES ('Renew the domain', '2026-10-15');`, and open its page:
+`Local::now()` is the current date and time in the computer's time zone, and `date_naive()` keeps only the date. `is_some_and` returns `true` only when the `Option` holds a value and the closure returns `true`, so tasks without a due date are never overdue. Keeping the calculation in Rust keeps the template simple. To test it, add a task with a past due date, for example `INSERT INTO tasks (title, due_date) VALUES ('Renew the domain', '2026-10-15');`, and open its page with `curl -s http://127.0.0.1:3000/tasks/5 | sed -n '/<main>/,/<\/main>/p'`:
 
 ```text
-  <main>
-    
-<h1>Renew the domain</h1>
-<p>Status: not done</p>
-<p><strong>This task is overdue!</strong></p>
-<p>Due date: 15 October 2026</p>
-<p>Created: 2026-11-02 00:02</p>
-<p><a href="/tasks">Back to all tasks</a></p>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Renew the domain</h1>
+<div class="space-y-1 text-sm text-gray-600 mb-6">
+  <p>Status: not done</p>
+  <p class="font-semibold text-red-600">This task is overdue!</p>
+  <p>Due date: 15 October 2026</p>
+  <p>Created: 2026-11-30 23:48</p>
+</div>
+<p><a href="/tasks" class="text-sm text-gray-600 hover:text-gray-900 underline">Back to all tasks</a></p>
 
-  </main>
+      </main>
 ```
 
 The creation time is in the server's local time here, because the row was added with the `mysql` client.
@@ -706,40 +778,40 @@ Then update `templates/home.html`:
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Todo Web</h1>
-<p>You have {{ pending }} unfinished tasks out of {{ total }}.</p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Todo Web</h1>
+<p class="text-gray-600">You have {{ pending }} unfinished tasks out of {{ total }}.</p>
 
 {% if !upcoming.is_empty() %}
-  <h2>Coming up</h2>
-  <ul>
+  <h2 class="mt-6 mb-2 text-lg font-semibold text-gray-900">Coming up</h2>
+  <ul class="space-y-1 text-sm">
     {% for task in upcoming %}
       {% if let Some(date) = task.due_date %}
-        <li><a href="/tasks/{{ task.id }}">{{ task.title }}</a> (due {{ date }})</li>
+        <li><a href="/tasks/{{ task.id }}" class="text-blue-600 hover:underline">{{ task.title }}</a> <span class="text-gray-500">(due {{ date }})</span></li>
       {% endif %}
     {% endfor %}
   </ul>
 {% endif %}
 
-<p><a href="/tasks">See all tasks</a> or <a href="/tasks/new">add a new one</a>.</p>
+<p class="mt-4 text-sm"><a href="/tasks" class="text-blue-600 hover:underline">See all tasks</a> or <a href="/tasks/new" class="text-blue-600 hover:underline">add a new one</a>.</p>
 {% endblock %}
 ```
 
 `due_date IS NOT NULL` excludes tasks without a date (in SQL, `= NULL` never matches, so `IS` is required), `ORDER BY due_date` puts the nearest first, and `LIMIT 3` returns at most three rows. In the template, `!upcoming.is_empty()` hides the whole section when the list is empty. The query guarantees a due date, but the field is still an `Option`, so the template unwraps it with `if let`. With two extra tasks due on 2026-10-15 and 2026-11-12, the section shows:
 
 ```text
-  <h2>Coming up</h2>
-  <ul>
+  <h2 class="mt-6 mb-2 text-lg font-semibold text-gray-900">Coming up</h2>
+  <ul class="space-y-1 text-sm">
     
       
-        <li><a href="/tasks/5">Renew the domain</a> (due 2026-10-15)</li>
-      
-    
-      
-        <li><a href="/tasks/6">Plan the demo</a> (due 2026-11-12)</li>
+        <li><a href="/tasks/5" class="text-blue-600 hover:underline">Renew the domain</a> <span class="text-gray-500">(due 2026-10-15)</span></li>
       
     
       
-        <li><a href="/tasks/2">Build a web app</a> (due 2026-11-30)</li>
+        <li><a href="/tasks/6" class="text-blue-600 hover:underline">Plan the demo</a> <span class="text-gray-500">(due 2026-11-12)</span></li>
+      
+    
+      
+        <li><a href="/tasks/2" class="text-blue-600 hover:underline">Build a web app</a> <span class="text-gray-500">(due 2026-11-30)</span></li>
       
     
   </ul>
@@ -751,16 +823,16 @@ In `templates/tasks/list.html`, replace the `{% if tasks.is_empty() %}` line and
 
 ```html
 {% if tasks.is_empty() && search.is_empty() %}
-  <p>No tasks yet. <a href="/tasks/new">Add your first task</a>.</p>
+  <p class="py-6 text-center text-sm text-gray-500">No tasks yet. <a href="/tasks/new" class="text-blue-600 hover:underline">Add your first task</a>.</p>
 {% else if tasks.is_empty() %}
-  <p>No tasks match "{{ search }}".</p>
+  <p class="py-6 text-center text-sm text-gray-500">No tasks match "{{ search }}".</p>
 {% else %}
 ```
 
-The rest of the template, from `<ul>` to `{% endif %}`, stays the same. Askama supports `&&` and `else if` just like Rust. The search text is escaped automatically, so it is safe to show it back to the user. A search for `zzz` now shows:
+The rest of the template, from `<table>` to `{% endif %}`, stays the same. Askama supports `&&` and `else if` just like Rust. The search text is escaped automatically, so it is safe to show it back to the user. A search for `zzz` now shows:
 
 ```text
-  <p>No tasks match "zzz".</p>
+  <p class="py-6 text-center text-sm text-gray-500">No tasks match "zzz".</p>
 ```
 
 ---

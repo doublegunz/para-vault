@@ -197,9 +197,9 @@ And print it in `templates/home.html`:
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Todo Web</h1>
-<p>Your tasks, now in the browser. You have {{ pending }} unfinished tasks.</p>
-<p>Database: {{ db_version }}</p>
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Todo Web</h1>
+<p class="text-gray-600">Your tasks, now in the browser. You have {{ pending }} unfinished tasks.</p>
+<p class="mt-2 text-sm text-gray-500">Database: {{ db_version }}</p>
 {% endblock %}
 ```
 
@@ -235,13 +235,13 @@ curl -s http://127.0.0.1:3000/ | sed -n '/<main>/,/<\/main>/p'
 Output:
 
 ```text
-  <main>
-    
-<h1>Todo Web</h1>
-<p>Your tasks, now in the browser. You have 2 unfinished tasks.</p>
-<p>Database: 11.8.6-MariaDB-5ubuntu0.1 from Ubuntu</p>
+      <main>
+        
+<h1 class="text-2xl font-bold text-gray-900 mb-4">Todo Web</h1>
+<p class="text-gray-600">Your tasks, now in the browser. You have 2 unfinished tasks.</p>
+<p class="mt-2 text-sm text-gray-500">Database: 11.8.6-MariaDB-5ubuntu0.1 from Ubuntu</p>
 
-  </main>
+      </main>
 ```
 
 The version string came from the MySQL server through the pool. Yours depends on what you installed; MySQL 8 shows something like `8.0.x` instead.

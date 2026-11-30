@@ -17,7 +17,7 @@ Turn your Rust skills into a real web app. Build a MySQL-backed to-do applicatio
 ```
 The first Rust course ended with a command-line to-do list that saved its tasks to a text file. It worked, but only for one person, in one terminal, with one file. Real applications usually live on the web and keep their data in a database, so many people can use them from a browser while the data stays safe, structured, and easy to query. This course takes that next step: you will rebuild the to-do list as a web application backed by MySQL.
 
-You will use a small, popular stack that fits Rust well. Tokio runs asynchronous code, Axum handles routing and requests, SQLx talks to MySQL, and Askama renders HTML pages from templates that the compiler checks for you. There is no JavaScript framework involved; pages are rendered on the server and forms are submitted the classic way, which keeps the focus on Rust and the database. Async Rust is introduced from the ground up, because the first course did not cover it.
+You will use a small, popular stack that fits Rust well. Tokio runs asynchronous code, Axum handles routing and requests, SQLx talks to MySQL, and Askama renders HTML pages from templates that the compiler checks for you. The pages are styled with Tailwind CSS loaded from a CDN, so they look like a real application without any frontend build step. There is no JavaScript framework involved; pages are rendered on the server and forms are submitted the classic way, which keeps the focus on Rust and the database. Async Rust is introduced from the ground up, because the first course did not cover it.
 
 The course follows one project from start to finish. Each lesson adds one feature to the same application: first a plain web server, then templates, then a database connection and migrations, then full create, read, update, and delete for tasks. After that, you add form validation, a custom error type, categories linked with foreign keys, and filtering, search, and pagination. The final lessons organize the code into modules, test handlers and queries against a real test database, and prepare a release build. Every step is small, runs on its own, and is followed by fixes for common mistakes and exercises.
 
@@ -91,7 +91,7 @@ Start the to-do web app with Axum: define routes and handlers, read data from pa
 - Lesson 6 - HTML Templates with Askama
     lesson short description
     ```
-    Render pages with Askama templates checked at compile time, share a base layout through template inheritance, and use loops and conditions inside templates.
+    Render pages with Askama templates checked at compile time, share a base layout through template inheritance, style the pages with Tailwind CSS, and use loops and conditions inside templates.
     
     ```
 
@@ -209,6 +209,6 @@ Organize the code into modules, test handlers and queries against a real test da
 - Lesson 19 - Logging, Static Files, and a Release Build
     lesson short description
     ```
-    Log requests with tracing and tower-http, serve a CSS file as a static asset, build an optimized release binary, and review the finished to-do web app.
+    Log requests with tracing and tower-http, serve a site icon as a static asset, build an optimized release binary, and review the finished to-do web app.
     
     ```
