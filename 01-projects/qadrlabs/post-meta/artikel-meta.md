@@ -174,3 +174,10 @@
 **Short description:** Rebuild the Laravel 13 blog CRUD tutorial in Rust with Axum, SQLx, and Askama: MySQL migrations, validation, pagination, flash messages, and a 404. (147 chars)
 **Category:** Rust
 **Tags:** rust, axum, sqlx, askama, mysql, mariadb, crud, web-development, tokio, laravel
+
+## 2026-12-02 - Laravel for Rust beta release and first look
+**File:** 01-projects/qadrlabs/post/01-draft/laravel-for-rust-beta-what-it-is-and-first-look.md
+**Title:** Laravel for Rust Beta: What It Is, How It Compares, and a First Look
+**Short description:** Laravel for Rust is in beta: what shipped, how it maps to Laravel PHP, its 18x performance claim in context, and a tested first look with a SQLite notes API. (157 chars)
+**Category:** Rust
+**Tags:** laravel, rust, laravel-for-rust, axum, tokio, laravel-cloud, web-framework, sqlite
