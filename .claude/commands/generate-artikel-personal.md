@@ -64,6 +64,32 @@ Bumbu khas yang ditaburkan (format `ID | EN`):
 - **Explanatory style**: setiap snippet kode atau command dijelaskan apa yang dilakukan dan mengapa, ditempatkan **setelah** snippet.
 - **Jangan ubah, edit, atau hapus output command** hasil uji coba langsung. Tampilkan apa adanya, termasuk whitespace dan formatting aslinya.
 
+## Link Internal qadrlabs.com
+
+Setiap link ke post atau course qadrlabs.com (link tutorial terkait, series, tutorial lanjutan) **wajib benar-benar ada di situs**. Jangan mengarang atau menebak URL.
+
+- **Jangan pernah menyusun URL sendiri** dari nama file atau folder Obsidian, dari `slug:` di frontmatter `tentang-course.md`, atau dari judul. Slug di situs dibuat dari judul yang dipublikasikan, dan sering berbeda dengan nama file di vault:
+  - Titik dihapus, bukan diganti tanda hubung: `Laravel 13.19` menjadi `laravel-1319`, bukan `laravel-13-19`.
+  - Slug course biasanya memuat subjudul: `/course/learn-rust-for-beginners-programming-fundamentals-from-zero`, bukan `/course/learn-rust-for-beginners`.
+  - Judul yang terbit bisa berbeda dengan nama file draft.
+- **Sumber kebenaran adalah sitemap** `https://qadrlabs.com/sitemap.xml`. Ambil sitemap, cari dengan kata kunci, lalu salin URL persis apa adanya.
+- **Verifikasi setiap link**: URL harus ada di sitemap DAN halamannya tidak memiliki `<title>` berisi `ERROR 404`. Situs mengembalikan HTTP 200 untuk halaman yang tidak ada, jadi status code saja tidak bisa dipakai sebagai bukti.
+- **Konten yang belum terbit** (draft, course yang belum ada di sitemap) tidak boleh diberi link. Sebut sebagai teks biasa, atau tanyakan dulu ke user.
+- Anchor (`#section`) boleh ditambahkan di belakang URL yang sudah terverifikasi, asalkan anchor itu memang ada di halaman tujuan.
+
+Cara mencari dan memverifikasi:
+
+```bash
+# Ambil daftar URL resmi, lalu cari berdasarkan kata kunci
+URLS=$(curl -s https://qadrlabs.com/sitemap.xml | grep -oE 'https://qadrlabs\.com/(post|course)/[^<]+')
+grep -i 'rust' <<< "$URLS"
+
+# Cek semua link internal di file sebelum selesai (semua harus OK)
+grep -oE 'https://qadrlabs\.com/(post|course)/[^)#" ]+' path/ke/file.md | sort -u | while read -r u; do
+  if grep -qxF "$u" <<< "$URLS" && ! curl -s "$u" | grep -q 'ERROR 404'; then echo "OK   $u"; else echo "FAIL $u"; fi
+done
+```
+
 ## Alur Kerja Sebelum Menulis
 
 1. Terima semua bahan (tutorial referensi, source code, dokumentasi, dll.).
@@ -78,11 +104,12 @@ Bumbu khas yang ditaburkan (format `ID | EN`):
 - Pembuka yang langsung teknis tanpa cerita.
 - Penutup berupa bullet "key takeaways" formal (itu gaya skill `generate-artikel`, bukan gaya personal ini).
 - Em dash / en dash, dan `---` sebagai pemisah section.
+- Link internal qadrlabs.com yang ditebak dari nama file atau folder Obsidian tanpa dicek di sitemap.
 
 ## Deliverables
 
 Produce these in order:
-1. File markdown artikel lengkap.
+1. File markdown artikel lengkap. Sebelum lanjut, jalankan cek link dari section Link Internal qadrlabs.com; semua link harus `OK`. Perbaiki atau hapus link yang `FAIL`.
 2. Tambahkan (append) entri metadata ke file log metadata artikel:
    `01-projects/qadrlabs/post-meta/artikel-meta.md`
    - Jika file belum ada, buat dulu dengan baris header `# Article Metadata Log`, lalu tambahkan entrinya.
@@ -98,6 +125,6 @@ Produce these in order:
      ```
    - Pakai tanggal hari ini (`YYYY-MM-DD`) dan path relatif file artikel yang baru ditulis.
 
-Setelah kedua file ditulis, tampilkan juga judul, short description (dengan hitungan karakter), serta kategori/tags di chat untuk referensi cepat.
+Setelah kedua file ditulis, tampilkan juga judul, short description (dengan hitungan karakter), kategori/tags, serta daftar link internal qadrlabs.com beserta hasil ceknya di chat untuk referensi cepat.
 
 Caption media sosial **hanya** dibuat jika diminta secara terpisah.

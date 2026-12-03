@@ -77,6 +77,25 @@ id_version: "slug-artikel-indonesia"
 - `status`: Selalu dimulai sebagai `"draft"`.
 - `id_version`: Slug artikel Indonesia asli (untuk tracking, konsisten dengan konvensi yang ada).
 
+## Link Internal qadrlabs.com
+
+URL dan link tidak diterjemahkan dan tidak diubah. Khusus link ke post atau course qadrlabs.com:
+
+- Jangan menambah link internal baru, dan jangan mengganti link yang ada dengan URL tebakan (misalnya versi bahasa lain), karena slug di situs dibuat dari judul yang terbit dan sering berbeda dengan nama file di vault.
+- Setelah terjemahan selesai, cek semua link internal di file hasil. URL harus ada di sitemap `https://qadrlabs.com/sitemap.xml` DAN halamannya tidak memiliki `<title>` berisi `ERROR 404` (situs mengembalikan HTTP 200 untuk halaman yang tidak ada).
+- Link yang `FAIL` **jangan diperbaiki sendiri**. Laporkan di chat agar user yang memutuskan.
+
+```bash
+# Ambil daftar URL resmi, lalu cari berdasarkan kata kunci
+URLS=$(curl -s https://qadrlabs.com/sitemap.xml | grep -oE 'https://qadrlabs\.com/(post|course)/[^<]+')
+grep -i 'rust' <<< "$URLS"
+
+# Cek semua link internal di file sebelum selesai (semua harus OK)
+grep -oE 'https://qadrlabs\.com/(post|course)/[^)#" ]+' path/ke/file.md | sort -u | while read -r u; do
+  if grep -qxF "$u" <<< "$URLS" && ! curl -s "$u" | grep -q 'ERROR 404'; then echo "OK   $u"; else echo "FAIL $u"; fi
+done
+```
+
 ## Hal-hal yang Harus Dihindari
 
 - Menambah penjelasan atau konteks yang tidak ada di artikel sumber.
@@ -87,6 +106,7 @@ id_version: "slug-artikel-indonesia"
 - Menambahkan `---` sebagai pemisah section.
 - Menerjemahkan komentar di dalam kode.
 - Mengubah slug anchor pada heading H2 dan H3.
+- Menambah link internal qadrlabs.com baru atau mengganti link yang ada dengan URL tebakan.
 - Mengubah slug atau status file Indonesia yang sudah published.
 
 ## Deliverables
@@ -98,3 +118,5 @@ Hasilkan dalam urutan berikut:
 3. Judul Bahasa Inggris (siap publikasi)
 4. Deskripsi singkat Bahasa Inggris (maksimal 160 karakter)
 5. Category dan tags artikel
+
+Tampilkan juga daftar link internal qadrlabs.com beserta hasil ceknya (`OK`/`FAIL`) di chat.

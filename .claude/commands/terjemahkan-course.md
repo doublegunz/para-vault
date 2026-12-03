@@ -100,6 +100,25 @@ Sebelum menerjemahkan, selalu ikuti urutan berikut:
 5. Output file markdown lengkap yang sudah diterjemahkan (tanpa frontmatter).
 6. Sertakan saran penamaan file dan folder di akhir output.
 
+## Link Internal qadrlabs.com
+
+URL dan link tidak diterjemahkan dan tidak diubah. Khusus link ke post atau course qadrlabs.com:
+
+- Jangan menambah link internal baru, dan jangan mengganti link yang ada dengan URL tebakan (misalnya versi bahasa lain), karena slug di situs dibuat dari judul yang terbit dan sering berbeda dengan nama file di vault.
+- Setelah terjemahan selesai, cek semua link internal di file hasil. URL harus ada di sitemap `https://qadrlabs.com/sitemap.xml` DAN halamannya tidak memiliki `<title>` berisi `ERROR 404` (situs mengembalikan HTTP 200 untuk halaman yang tidak ada).
+- Link yang `FAIL` **jangan diperbaiki sendiri**. Laporkan di chat agar user yang memutuskan.
+
+```bash
+# Ambil daftar URL resmi, lalu cari berdasarkan kata kunci
+URLS=$(curl -s https://qadrlabs.com/sitemap.xml | grep -oE 'https://qadrlabs\.com/(post|course)/[^<]+')
+grep -i 'rust' <<< "$URLS"
+
+# Cek semua link internal di file sebelum selesai (semua harus OK)
+grep -oE 'https://qadrlabs\.com/(post|course)/[^)#" ]+' path/ke/file.md | sort -u | while read -r u; do
+  if grep -qxF "$u" <<< "$URLS" && ! curl -s "$u" | grep -q 'ERROR 404'; then echo "OK   $u"; else echo "FAIL $u"; fi
+done
+```
+
 ## Hal-hal yang Harus Dihindari
 
 - Menambah penjelasan atau konteks yang tidak ada di sumber asli.
@@ -110,6 +129,7 @@ Sebelum menerjemahkan, selalu ikuti urutan berikut:
 - Menambahkan `---` sebagai pemisah section.
 - Menerjemahkan komentar di dalam kode.
 - Mengubah slug anchor pada heading H2 dan H3.
+- Menambah link internal qadrlabs.com baru atau mengganti link yang ada dengan URL tebakan.
 - Menambahkan section baru yang tidak ada di sumber (seperti "Tujuan Pembelajaran", "Ringkasan", dll.).
 - Menambahkan frontmatter pada lesson files.
 
@@ -121,3 +141,5 @@ Hasilkan dalam urutan berikut:
 2. Saran nama file Bahasa Indonesia (format: `lesson-NN-judul-indonesia.md`)
 3. Saran nama folder modul Bahasa Indonesia (format: `modul-N-nama-indonesia/`) — jika ini lesson pertama di modul baru atau jika diminta
 4. Path lengkap output yang disarankan
+
+Tampilkan juga daftar link internal qadrlabs.com beserta hasil ceknya (`OK`/`FAIL`) di chat.

@@ -267,6 +267,33 @@ Catatan struktur:
 - Gunakan view Blade standalone dengan Tailwind bila relevan.
 - Sertakan test Pest bila relevan.
 
+## Link Internal qadrlabs.com
+
+Setiap link ke post atau course qadrlabs.com (misalnya di Before You Begin, Next Up, atau rekap penutup) **wajib benar-benar ada di situs**. Jangan mengarang atau menebak URL.
+
+- **Jangan pernah menyusun URL sendiri** dari nama file atau folder Obsidian, dari `slug:` di frontmatter `tentang-course.md`, atau dari judul. Slug di situs dibuat dari judul yang dipublikasikan, dan sering berbeda dengan nama file di vault:
+  - Titik dihapus, bukan diganti tanda hubung: `Laravel 13.19` menjadi `laravel-1319`, bukan `laravel-13-19`.
+  - Slug course biasanya memuat subjudul: `/course/learn-rust-for-beginners-programming-fundamentals-from-zero`, bukan `/course/learn-rust-for-beginners`.
+  - Judul yang terbit bisa berbeda dengan nama file draft.
+- **Sumber kebenaran adalah sitemap** `https://qadrlabs.com/sitemap.xml`. Ambil sitemap, cari dengan kata kunci, lalu salin URL persis apa adanya.
+- **Verifikasi setiap link**: URL harus ada di sitemap DAN halamannya tidak memiliki `<title>` berisi `ERROR 404`. Situs mengembalikan HTTP 200 untuk halaman yang tidak ada, jadi status code saja tidak bisa dipakai sebagai bukti.
+- **Konten yang belum terbit** (draft, course yang belum ada di sitemap) tidak boleh diberi link. Sebut sebagai teks biasa, atau tanyakan dulu ke user.
+- Anchor (`#section`) boleh ditambahkan di belakang URL yang sudah terverifikasi, asalkan anchor itu memang ada di halaman tujuan.
+- Untuk merujuk lesson lain di course yang sama, cukup tulis sebagai teks (`Lesson 5`, `the previous lesson`), jangan menebak URL lesson.
+
+Cara mencari dan memverifikasi:
+
+```bash
+# Ambil daftar URL resmi, lalu cari berdasarkan kata kunci
+URLS=$(curl -s https://qadrlabs.com/sitemap.xml | grep -oE 'https://qadrlabs\.com/(post|course)/[^<]+')
+grep -i 'rust' <<< "$URLS"
+
+# Cek semua link internal di file sebelum selesai (semua harus OK)
+grep -oE 'https://qadrlabs\.com/(post|course)/[^)#" ]+' path/ke/file.md | sort -u | while read -r u; do
+  if grep -qxF "$u" <<< "$URLS" && ! curl -s "$u" | grep -q 'ERROR 404'; then echo "OK   $u"; else echo "FAIL $u"; fi
+done
+```
+
 ## Alur Kerja
 
 1. Selalu susun outline/silabus terlebih dahulu dan minta konfirmasi sebelum menyusun lesson lengkap.
@@ -287,6 +314,7 @@ Catatan struktur:
 - Memecah kode menjadi potongan yang tidak bisa dijalankan sendiri, termasuk kurung kurawal buka dan tutup yang terpisah di Step berbeda.
 - Mengunduh dataset, bobot model, dependency, atau file apa pun saat uji coba tanpa konfirmasi user lebih dulu.
 - Generate seluruh course sekaligus tanpa konfirmasi silabus lebih dulu.
+- Menulis link internal qadrlabs.com yang ditebak dari nama file, folder, atau `slug:` di `tentang-course.md` tanpa dicek di sitemap.
 
 ## Deliverables
 
@@ -294,4 +322,4 @@ Sesuai fase yang dijalankan:
 
 **Fase 1:** File `tentang-course.md` + path lengkapnya.
 **Fase 2:** `## Daftar Modul` terisi di `tentang-course.md` (format copy-friendly: tiap modul punya short description maks 255 karakter dalam code block, tiap lesson punya lesson short description maks 255 karakter dalam code block berindentasi) + daftar folder modul yang dibuat.
-**Fase 3:** Untuk tiap lesson: file markdown lengkap (tanpa frontmatter) + path lengkap output yang disarankan.
+**Fase 3:** Untuk tiap lesson: file markdown lengkap (tanpa frontmatter) + path lengkap output yang disarankan. Jika lesson memuat link internal qadrlabs.com, jalankan cek link (semua harus `OK`) dan cantumkan hasilnya di chat.

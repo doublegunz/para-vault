@@ -181,3 +181,10 @@
 **Short description:** Laravel for Rust is in beta: what shipped, how it maps to Laravel PHP, its 18x performance claim in context, and a tested first look with a SQLite notes API. (157 chars)
 **Category:** Rust
 **Tags:** laravel, rust, laravel-for-rust, axum, tokio, laravel-cloud, web-framework, sqlite
+
+## 2026-12-03 - Laravel for Go release and first look
+**File:** 01-projects/qadrlabs/post/01-draft/laravel-for-go-what-it-is-and-first-look.md
+**Title:** Laravel for Go: What It Is, How It Compares to Laravel Rust, and a First Look
+**Short description:** Laravel for Go is out: what shipped, how it compares to Laravel PHP and Rust, and a tested first look with a SQLite notes API and real build numbers. (149 chars)
+**Category:** Go
+**Tags:** laravel, go, golang, laravel-for-go, laravel-for-rust, inertia, laravel-cloud, web-framework, sqlite

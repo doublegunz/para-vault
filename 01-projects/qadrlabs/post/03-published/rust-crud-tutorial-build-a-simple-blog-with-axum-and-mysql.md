@@ -32,7 +32,7 @@ By following this tutorial, you will learn how to:
 
 Before getting started, make sure you have:
 
-- Rust 1.85 or higher with Cargo (this tutorial uses Rust 1.99.0). If Rust is new to you, read [Getting to Know Rust: A First Look with Ubuntu and Hello World](https://qadrlabs.com/post/getting-to-know-rust-ubuntu-hello-world) first.
+- Rust 1.85 or higher with Cargo (this tutorial uses Rust 1.99.0). If Rust is new to you, read [Getting to Know Rust: A First Look with Ubuntu and Hello World](https://qadrlabs.com/post/getting-to-know-rust-a-first-look-with-ubuntu-and-hello-world) first.
 - MySQL or MariaDB running locally, plus a user that can create databases and users.
 - A code editor (Visual Studio Code with the rust-analyzer extension is recommended).
 - Basic familiarity with Rust syntax: structs, `impl`, `Result`, and the `?` operator.
