@@ -201,11 +201,11 @@
 **Title:** Laravel AI SDK Tutorial: Build an AI Support Ticket Triage with Claude Sonnet
 **Short description:** Learn the Laravel AI SDK by building a support ticket triage with Claude Sonnet 5.5: agents, structured output, an order lookup tool, and Pest fakes. (149 chars)
 **Category:** Laravel
-**Tags:** laravel, laravel-ai-sdk, ai-agents, structured-output, claude, anthropic, tools, pest
+**Tags:** laravel, Laravel AI SDK, AI Agents, structured-output, claude, anthropic, tools, pest
 
 ## 2026-12-10 - Laravel CLI hands-on: one laravel new for PHP, Go, and Rust
 **File:** 01-projects/qadrlabs/post/01-draft/laravel-cli-one-installer-for-php-go-and-rust.md
 **Title:** Laravel CLI: One laravel new Command for PHP, Go, and Rust (Hands-On Test)
 **Short description:** Laravel CLI 0.5.2 tested: one laravel new for PHP, Go, and Rust, PATH conflicts with the old installer, default stacks, and the SQLite switch for Go and Rust. (158 chars)
 **Category:** Laravel
-**Tags:** laravel, laravel-cli, laravel-installer, laravel-for-go, laravel-for-rust, php, go, rust, sqlite, ai-agents
+**Tags:** laravel, Laravel CLI, laravel-installer, laravel-for-go, laravel-for-rust, php, go, rust, sqlite, ai-agents
