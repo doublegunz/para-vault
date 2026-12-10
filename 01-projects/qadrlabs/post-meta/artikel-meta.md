@@ -188,3 +188,17 @@
 **Short description:** Laravel for Go is out: what shipped, how it compares to Laravel PHP and Rust, and a tested first look with a SQLite notes API and real build numbers. (149 chars)
 **Category:** Go
 **Tags:** laravel, go, golang, laravel-for-go, laravel-for-rust, inertia, laravel-cloud, web-framework, sqlite
+
+## 2026-12-09 - Laravel Converse web chat with React starter kit and Claude Sonnet
+**File:** 01-projects/qadrlabs/post/01-draft/laravel-converse-tutorial-ai-notes-assistant-react-starter-kit.md
+**Title:** Laravel Converse Tutorial: Add an AI Notes Assistant to the React Starter Kit with Claude Sonnet
+**Short description:** Install Laravel Converse on the React starter kit and build an AI notes assistant on Claude Sonnet 5.5 with a scoped tool, web chat, and Pest tests. (148 chars)
+**Category:** Laravel
+**Tags:** laravel, laravel-converse, laravel-ai-sdk, ai-agents, claude, anthropic, react, inertia, starter-kit, pest
+
+## 2026-12-09 - Laravel AI SDK rewrite: support ticket triage with Claude Sonnet (updates build-ai-app-dengan-laravel-ai-sdk)
+**File:** 01-projects/qadrlabs/post/01-draft/build-ai-app-dengan-laravel-ai-sdk.md
+**Title:** Laravel AI SDK Tutorial: Build an AI Support Ticket Triage with Claude Sonnet
+**Short description:** Learn the Laravel AI SDK by building a support ticket triage with Claude Sonnet 5.5: agents, structured output, an order lookup tool, and Pest fakes. (149 chars)
+**Category:** Laravel
+**Tags:** laravel, laravel-ai-sdk, ai-agents, structured-output, claude, anthropic, tools, pest
