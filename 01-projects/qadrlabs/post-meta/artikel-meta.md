@@ -209,3 +209,10 @@
 **Short description:** Laravel CLI 0.5.2 tested: one laravel new for PHP, Go, and Rust, PATH conflicts with the old installer, default stacks, and the SQLite switch for Go and Rust. (158 chars)
 **Category:** Laravel
 **Tags:** laravel, Laravel CLI, laravel-installer, laravel-for-go, laravel-for-rust, php, go, rust, sqlite, ai-agents
+
+## 2026-12-14 - State of PHP 2026 survey results roundup
+**File:** 01-projects/qadrlabs/post/01-draft/state-of-php-2026-survey-results.md
+**Title:** State of PHP 2026 Survey Results: PHP 8.5 Adoption, Laravel, FrankenPHP, and AI by the Numbers
+**Short description:** State of PHP 2026 survey results: PHP 8.5 adoption, Laravel at 62%, PHPStan and Pest usage, FrankenPHP interest, and how PHP developers use AI. (143 chars)
+**Category:** PHP
+**Tags:** php, State Of PHP, Survey, jetbrains, php-foundation, laravel, frankenphp, ai, php-8-5

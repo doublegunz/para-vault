@@ -1,0 +1,39 @@
+Generation mode: built-in image_gen
+
+Create a professional header illustration for a technical article titled "State of PHP 2026 Survey Results: PHP 8.5 Adoption, Laravel, FrankenPHP, and AI by the Numbers". The article summarizes the first State of PHP survey by The PHP Foundation and JetBrains (6,471 developer responses): which PHP versions developers use and upgrade to, framework and tooling adoption, production runtimes, AI tool usage, and community demographics.
+
+ARTICLE CONTEXT AND VISUAL ELEMENTS
+Central subject: a community survey of the PHP ecosystem, presented as data. Use exactly these elements:
+- Primary focal point: the recognizable official PHP oval logo (periwinkle/indigo oval with "php") standing on top of a sculptural isometric 3D bar chart with four ascending rounded columns, representing survey results and growing adoption.
+- Supporting element 1: a soft 3D donut chart split into a few pastel segments, representing the share of respondents.
+- Supporting element 2: a clean isometric survey clipboard with three checked boxes and blank lines (no readable text), representing the questionnaire.
+- Supporting element 3: a small set of three ascending isometric steps with a subtle upward arrow, representing developers upgrading to newer PHP versions.
+Do not introduce unrelated technologies, features, or other framework logos.
+
+VISUAL STYLE
+- Premium bright isometric 3D illustration, modern, clean, minimalist technology editorial aesthetic.
+- Soft 3D geometry with elegant rounded edges, smooth matte materials.
+- White and very light pastel blue background.
+- Fresh pastel blue, cyan, lavender, with PHP periwinkle and indigo as the dominant accent.
+- Soft ambient lighting, subtle shadows, no excessive glow or visual effects.
+
+COMPOSITION AND WHITESPACE
+- Landscape aspect ratio: strictly 16:9.
+- One clear primary focal point (PHP logo on the bar chart), slightly off-center.
+- The three supporting elements are smaller, carefully spaced around it.
+- Generous negative space, approximately 35 to 45 percent of the composition.
+- No overcrowding, no floating UI panels, no unnecessary connection lines.
+- Must remain recognizable as a small LinkedIn preview.
+
+LOGOS AND TEXT
+- The only allowed text is "php" inside the official PHP oval logo.
+- No titles, captions, labels, numbers, percentages, axis values, version numbers, or pseudo-writing anywhere. Charts and clipboard must have no readable text or digits.
+- No QadrLabs branding or watermark.
+
+AVOID
+- Dark backgrounds, neon lighting, futuristic environments, dense dashboards.
+- Generic AI illustration aesthetics, glowing particles, cables.
+- Human characters or mascots (no elephant mascot).
+
+FINAL OUTPUT
+One finished, high-quality 16:9 isometric illustration: bright, spacious, modern, technically relevant, and immediately understandable. Generate the image directly without asking additional questions.
